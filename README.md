@@ -65,14 +65,16 @@ Con paso espacial $h=1/N$ y paso temporal $k=T/M$, ambos esquemas usan diferenci
 Desde la raíz del repositorio, en MATLAB de escritorio o MATLAB Online:
 
 ~~~matlab
-run('matlab/experimentos_exporta_4_figuras.m')
+run('matlab/experimentos.m')
 ~~~
+
+Desde la carpeta **matlab/** ejecute `experimentos`.
 
 Por defecto, el script escribe los cinco CSV y las cuatro figuras en PDF y PNG en **matlab/resultados_matlab/**. Para repetir los ensayos conservando las exportaciones incluidas, use una carpeta temporal:
 
 ~~~matlab
 setenv('DIFUSION_RESULTADOS', tempname);
-run('matlab/experimentos_exporta_4_figuras.m')
+run('matlab/experimentos.m')
 disp(getenv('DIFUSION_RESULTADOS'))
 setenv('DIFUSION_RESULTADOS', '');
 ~~~
@@ -96,10 +98,10 @@ El cuaderno es una implementación complementaria con NumPy, SciPy, Matplotlib y
 | [matlab/](matlab/) | Script de los siete ensayos, solucionador y registro de validación |
 | [matlab/resultados_matlab/](matlab/resultados_matlab/) | Cinco CSV y cuatro figuras en PDF y PNG, exportados de MATLAB |
 | [colab/](colab/) | Cuaderno de Python |
-| [informe/](informe/) | Informe compilado, fuentes, tablas y figuras |
-| [poster/](poster/) | Póster compilado, fuentes, logo y figuras |
+| [informe/](informe/) | Informe compilado y subcarpeta con las fuentes, tablas y figuras |
+| [poster/](poster/) | Póster compilado y subcarpeta con las fuentes, logo y figuras |
 
-Para recompilar los documentos con una distribución de TeX Live que incluya los paquetes de las plantillas, abra una terminal en **informe/** o **poster/** y ejecute tres veces **pdflatex informe.tex** o **pdflatex poster.tex**, respectivamente. Cada carpeta contiene sus propios recursos.
+Para recompilar los documentos, use la subcarpeta de recursos del documento correspondiente. [Instrucciones del informe](informe/recursos/LEEME.md) · [Instrucciones del póster](poster/recursos/LEEME.md)
 
 ## Referencias principales
 
