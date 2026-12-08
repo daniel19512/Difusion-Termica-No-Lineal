@@ -1,0 +1,7 @@
+MATLAB: 26.2.0.3468271 (R2026b) Update 2
+E3, caso B, N=80, FTCS: min=1, max=1.5, Newton medio=0, residuo maximo=0
+E3, caso B, N=80, BTCS: min=1, max=1.5, Newton medio=1.5153125, residuo maximo=9.997336210829447e-13
+E1, verificacion afin FTCS: error global=6.217248937900877e-15, residuo maximo=0
+E1, verificacion afin BTCS: error global=1.110223024625157e-14, residuo maximo=1.998591179705467e-16
+E6, pulso termico: N=100, M=500, I0=0.266666624, IT=0.2666666240000001, diferencia=1.110223024625157e-16, minFinal=0, maxFinal=0.7234879656575338, minGlobal=0, maxGlobal=1
+E6, pulso termico: N=200, M=2000, I0=0.2666666640000001, IT=0.2666666640000001, diferencia=0, minFinal=0, maxFinal=0.7234655909303098, minGlobal=0, maxGlobal=1

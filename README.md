@@ -30,13 +30,15 @@ Para temperaturas no negativas, la ecuación se escribe como $u_t=(u\,u_x)_x$. L
 
 Con paso espacial $h=1/N$ y paso temporal $k=T/M$, ambos esquemas usan diferencias centradas para aproximar la segunda derivada espacial de $A(u)$. **FTCS** evalúa estas diferencias con el perfil del paso anterior. **BTCS** las evalúa con el perfil del paso nuevo y resuelve el sistema no lineal mediante Newton-Raphson amortiguado, con jacobiano tridiagonal y tolerancia de residuo de $10^{-12}$.
 
+Para soluciones suaves, ambos esquemas son de primer orden en el tiempo y segundo orden en el espacio. Al refinar con $k=0.2h^2$, las dos contribuciones al error son de orden $h^2$, como se observa en el caso A.
+
 ## Experimentos y resultados
 
 | Ensayo | Qué se estudia | Resultado de MATLAB |
 | --- | --- | --- |
 | E1 · Solución afín | Error máximo en toda la malla espacio-temporal | $6.22\times10^{-15}$ en FTCS y $1.11\times10^{-14}$ en BTCS |
 | E2 · Caso A | Error frente a la solución exacta $(1+x)^2/(4-6t)$ | Orden cercano a dos con $k=0.2h^2$ |
-| E3 · Caso B | Diferencias entre mallas sucesivas y evolución del perfil | Orden cercano a dos en las diferencias entre mallas y temperatura entre 1 y 1.5 |
+| E3 · Caso B | Diferencias entre mallas sucesivas y evolución del perfil | Orden cercano a dos en las diferencias entre mallas con $k=0.2h^2$ y temperatura entre 1 y 1.5 |
 | E4 · Refinamiento temporal | BTCS en el caso A con $N=80$ y duplicación de $M$ | Orden temporal observado cercano a uno |
 | E5 · Estabilidad | Amplificación de un modo de alta frecuencia | FTCS amplifica con $r=0.6$ y amortigua con $r=0.25$. BTCS amortigua con $r=0.6$ |
 | E6 · Pulso térmico | Difusión degenerada hasta $T=0.01$ | El perfil se ensancha y conserva su integral, con variaciones del orden del redondeo |
@@ -44,7 +46,7 @@ Con paso espacial $h=1/N$ y paso temporal $k=T/M$, ambos esquemas usan diferenci
 
 ### Figuras de MATLAB
 
-**Caso A.** La pendiente del error final en norma $L^1$ discreta concuerda con el orden dos a lo largo del refinamiento elegido.
+**Caso A.** La pendiente del error final en norma $L^1$ discreta concuerda con el orden dos observado con $k=0.2h^2$.
 
 ![Convergencia del error para FTCS y BTCS en el caso A](matlab/resultados_matlab/a_error.png)
 
@@ -70,16 +72,19 @@ run('matlab/experimentos.m')
 
 Desde la carpeta **matlab/** ejecute `experimentos`.
 
-Por defecto, el script escribe los cinco CSV y las cuatro figuras en PDF y PNG en **matlab/resultados_matlab/**. Para repetir los ensayos conservando las exportaciones incluidas, use una carpeta temporal:
+Por defecto, el script escribe los cinco CSV, las cuatro figuras en PDF vectorial y PNG a 300 dpi, y el archivo **diagnosticos.txt** en **matlab/resultados_matlab/**. El registro incluye la versión de MATLAB y los diagnósticos de E1, E3 y E6. El script verifica que cada archivo exista y tenga contenido, y genera **matlab/resultados_matlab.zip**.
+
+Para conservar las exportaciones incluidas, ejecute desde la raíz del repositorio en MATLAB Online:
 
 ~~~matlab
-setenv('DIFUSION_RESULTADOS', tempname);
+setenv('DIFUSION_RESULTADOS', fullfile(pwd, 'matlab', 'resultados_matlab_revision'));
 run('matlab/experimentos.m')
-disp(getenv('DIFUSION_RESULTADOS'))
 setenv('DIFUSION_RESULTADOS', '');
 ~~~
 
-La versión y las mediciones de los ensayos originales se conservan en el registro. [Validación original de MATLAB](matlab/validacion_final.txt)
+En el panel **Files** de MATLAB Online, abra la carpeta **matlab**, haga clic derecho en **resultados_matlab_revision.zip** y seleccione **Download**.
+
+Los resultados publicados proceden de MATLAB Online R2026b Update 2, en Linux x86-64 (GLNXA64), y se calcularon en doble precisión. [Diagnósticos de MATLAB](matlab/resultados_matlab/diagnosticos.txt)
 
 ## Ejecutar en Google Colab
 
@@ -126,8 +131,8 @@ El cuaderno se publica con **MODO = "completo"** y las salidas guardadas. GitHub
 
 | Ruta | Contenido |
 | --- | --- |
-| [matlab/](matlab/) | Script de los siete ensayos, solucionador y registro de validación |
-| [matlab/resultados_matlab/](matlab/resultados_matlab/) | Cinco CSV y cuatro figuras en PDF y PNG, exportados de MATLAB |
+| [matlab/](matlab/) | Script de los siete ensayos y solucionador |
+| [matlab/resultados_matlab/](matlab/resultados_matlab/) | Cinco CSV, cuatro figuras en PDF y PNG y registro de diagnósticos de MATLAB |
 | [colab/](colab/) | Cuaderno de Python |
 | [informe/](informe/) | Informe compilado y subcarpeta con las fuentes, tablas y figuras |
 | [poster/](poster/) | Póster compilado y subcarpeta con las fuentes, logo y figuras |
