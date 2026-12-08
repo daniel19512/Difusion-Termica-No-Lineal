@@ -12,5 +12,7 @@
 
 # Archivos de trabajo
 *.asv
+.venv/
 .ipynb_checkpoints/
 __pycache__/
+*.pyc

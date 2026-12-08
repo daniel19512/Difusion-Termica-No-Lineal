@@ -91,6 +91,37 @@ La versión y las mediciones de los ensayos originales se conservan en el regist
 
 El cuaderno es una implementación complementaria con NumPy, SciPy, Matplotlib y Pandas. Los resultados académicos del informe y del póster se obtuvieron en MATLAB. Las figuras del cuaderno identifican el modo de ejecución utilizado. [Cuaderno en el repositorio](colab/Difusion_Termica.ipynb)
 
+## Ejecutar el cuaderno localmente
+
+Desde la raíz del repositorio, cree el entorno virtual:
+
+~~~sh
+python -m venv .venv
+~~~
+
+Active el entorno. En Windows (PowerShell):
+
+~~~powershell
+.\.venv\Scripts\Activate.ps1
+~~~
+
+En Linux o macOS:
+
+~~~sh
+source .venv/bin/activate
+~~~
+
+Instale las dependencias, registre el kernel dentro del entorno y ejecute el cuaderno:
+
+~~~sh
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+python -m ipykernel install --sys-prefix --name difusion-termica --display-name "Python (.venv · Difusión térmica)"
+python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.kernel_name=difusion-termica --ExecutePreprocessor.timeout=600 colab/Difusion_Termica.ipynb
+~~~
+
+El cuaderno se publica con **MODO = "completo"** y las salidas guardadas. GitHub muestra las tablas, los resultados y las cuatro figuras directamente en la vista del archivo.
+
 ## Estructura
 
 | Ruta | Contenido |
