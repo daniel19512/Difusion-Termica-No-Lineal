@@ -1,0 +1,16 @@
+# Archivo fuente de la entrega, conservado localmente
+/Capstone_Final_Datos_Completos.zip
+
+# Auxiliares de LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Archivos de trabajo
+*.asv
+.ipynb_checkpoints/
+__pycache__/

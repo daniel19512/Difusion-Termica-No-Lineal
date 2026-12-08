@@ -1,0 +1,299 @@
+%% =====================================================================
+%%  PLANTILLA DE PÓSTER — CAPSTONE PROJECT DE ANÁLISIS NUMÉRICO
+%%  Versión condensada: mensaje central + 4 bloques + franja final
+%% =====================================================================
+%%
+%%  Formato ......... A0 vertical (841 x 1189 mm), dos columnas.
+%%  Compilación ..... pdflatex plantilla_poster_capstone.tex  (dos veces)
+%%  Paquetes ........ tikzposter, pgfplots, algpseudocode, tcolorbox,
+%%                    booktabs, qrcode (incluidos en TeX Live y Overleaf).
+%%
+%%  ESTRUCTURA
+%%  ----------
+%%    Encabezado ............ título, autores, afiliación
+%%    Mensaje central ....... una frase con el hallazgo principal
+%%    1. Problema y objetivo  (columna izquierda)
+%%    2. Método y análisis    (columna izquierda)
+%%    3. Resultados           (columna derecha)
+%%    4. Discusión y conclusiones (columna derecha)
+%%    Franja final .......... referencias, implementación y código QR
+%%
+%%  El hilo conductor es: el bloque 2 PREDICE (teoría), el bloque 3
+%%  CONTRASTA (experimentos) y el bloque 4 INTERPRETA. Todo resultado
+%%  teórico enunciado debe ponerse a prueba en algún experimento.
+%%
+%%  CÓMO USAR ESTA PLANTILLA
+%%  ------------------------
+%%  1. Cada bloque contiene un recuadro gris "GUÍA" con la descripción,
+%%     las preguntas orientadoras y las limitaciones de esa componente.
+%%  2. Escriba su contenido debajo de cada recuadro, reemplazando los
+%%     textos grises entre corchetes [ ... ].
+%%  3. Para la versión final, desactive TODAS las guías cambiando
+%%         \guiastrue   por   \guiasfalse
+%%     en la línea marcada más abajo. El póster entregado NO debe
+%%     contener ningún recuadro de guía ni texto entre corchetes.
+%%  4. La figura y la tabla del bloque 3 contienen DATOS ILUSTRATIVOS que
+%%     muestran el formato esperado. Sustitúyalos por los suyos.
+%%  5. Consulte el ejemplo resuelto (Crank-Nicolson para la ecuación del
+%%     calor) para ver el nivel de detalle y de concisión esperado.
+%%
+%%  REGLAS GENERALES (aplican a todo el póster)
+%%  -------------------------------------------
+%%  * Extensión total: 650 a 850 palabras, incluidas las referencias.
+%%  * Póster e informe: el póster sintetiza el informe técnico. No puede
+%%    afirmar nada que no esté demostrado o evidenciado en el informe.
+%%  * Tamaño de letra: el cuerpo de la clase (25 pt). Nunca reduzca la
+%%    letra ni las figuras para "hacer caber" contenido: recorte texto.
+%%  * Toda figura debe leerse a 1.5 m: ejes rotulados, unidades, leyenda,
+%%    líneas de grosor >= 2 pt.
+%%  * Toda ecuación mostrada va numerada y se cita en el texto.
+%%  * Notación coherente en todo el póster; cada símbolo se define una vez.
+%%  * Prohibido: capturas de pantalla de código o de consola, figuras
+%%    pixeladas, tablas de más de 6 filas, párrafos de más de 6 líneas.
+%% =====================================================================
+
+\documentclass[25pt, a0paper, portrait, margin=0mm, innermargin=15mm,
+               blockverticalspace=5mm, colspace=15mm, subcolspace=8mm]{tikzposter}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+% Español con babel si está instalado; si no, se fijan los nombres a mano
+\IfFileExists{spanish.ldf}
+  {\usepackage[spanish, es-noshorthands, es-tabla]{babel}}
+  {\def\figurename{Figura}\def\tablename{Tabla}}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb, bm}
+\usepackage{booktabs}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage{algpseudocode}
+\usepackage[most]{tcolorbox}
+\usepackage{qrcode}
+\usepackage{graphicx}
+\renewenvironment{tikzfigure}[1][]{\def\captiontext{#1}\refstepcounter{figurecounter}\par\smallskip\centering}{\par\smallskip{\normalsize Fig.~\thefigurecounter: \captiontext\par}\smallskip}
+
+%% --- Encabezado: logo institucional a la izquierda, texto centrado ---
+%% El logo se carga de logo_unal_blanco.pdf (versión blanca, para fondo de
+%% color). Si el archivo no está en la carpeta, aparece un recuadro vacío.
+\makeatletter
+\settitle{%
+  \begin{minipage}[c]{14cm}
+    \IfFileExists{logo_unal_blanco.pdf}
+      {\includegraphics[width=\linewidth]{logo_unal_blanco.pdf}}
+      {\fbox{\parbox[c][7cm][c]{\dimexpr\linewidth-2\fboxsep\relax}{\centering Logo}}}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{50cm}
+    \centering\color{titlefgcolor}
+    {\bfseries\Huge\sc\@title\par}
+    \vspace*{0.7em}
+    {\LARGE\@author\par}
+    \vspace*{0.5em}
+    {\Large\@institute\par}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{14cm}\hfill\end{minipage}%
+}
+\makeatother
+\usepackage{enumitem}
+\setlist{leftmargin=1.3em, itemsep=0.2em, topsep=0.3em}
+
+\usetheme{Simple}
+\usecolorstyle{Denmark}
+\tikzposterlatexaffectionproofoff
+
+%% ---------------------------------------------------------------------
+%%  INTERRUPTOR DE GUÍAS  (\guiastrue = visibles | \guiasfalse = ocultas)
+%% ---------------------------------------------------------------------
+\newif\ifguias
+\guiasfalse
+%% ---------------------------------------------------------------------
+
+%% Contenido de una guía: #1 descripción, #2 preguntas orientadoras, #3 limitaciones
+\newcommand{\guiacuerpo}[3]{%
+    \textbf{Descripción.} #1
+
+    \smallskip
+    \textbf{Preguntas orientadoras.}
+    \begin{itemize}[leftmargin=1.2em, itemsep=0em, topsep=0.1em]
+      #2
+    \end{itemize}
+
+    \smallskip
+    \textbf{Limitaciones.}
+    \begin{itemize}[leftmargin=1.2em, itemsep=0em, topsep=0.1em]
+      #3
+    \end{itemize}}
+\tcbset{guiaestilo/.style={enhanced, colback=gray!8, colframe=gray!55,
+      boxrule=1.2pt, arc=2mm, left=6mm, right=6mm, top=3mm, bottom=3mm,
+      fonttitle=\bfseries\footnotesize, fontupper=\footnotesize,
+      fontlower=\footnotesize}}
+
+%% Recuadro de guía de un bloque
+\newcommand{\guia}[3]{%
+  \ifguias
+  \begin{tcolorbox}[guiaestilo,
+      title={GUÍA DEL BLOQUE (se oculta con \texttt{\textbackslash guiasfalse})}]
+    \guiacuerpo{#1}{#2}{#3}
+  \end{tcolorbox}
+  \vspace{0.4em}
+  \fi}
+
+%% Recuadro doble (dos guías lado a lado): #1-#3 izquierda, #4-#6 derecha
+\newcommand{\guiadoble}[8]{%
+  \ifguias
+  \begin{tcolorbox}[guiaestilo, sidebyside, sidebyside gap=12mm,
+      segmentation style={solid, gray!55, line width=1.2pt},
+      title={GUÍAS DE LAS FRANJAS (se ocultan con \texttt{\textbackslash guiasfalse})}]
+    \textbf{\uppercase{#1}}\par\smallskip
+    \guiacuerpo{#2}{#3}{#4}
+    \tcblower
+    \textbf{\uppercase{#5}}\par\smallskip
+    \guiacuerpo{#6}{#7}{#8}
+  \end{tcolorbox}
+  \vspace{0.4em}
+  \fi}
+
+%% Texto de relleno que el estudiante debe reemplazar
+\newcommand{\relleno}[1]{\textcolor{gray}{\textit{[#1]}}}
+
+%% Macros de notación sugeridas (amplíe según su proyecto)
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\Order}{\mathcal{O}}
+
+%% =====================================================================
+%%  ENCABEZADO
+%%  Descripción: identifica el trabajo; el título debe anunciar el
+%%    problema, el método y, si es posible, el hallazgo.
+%%  Preguntas orientadoras: ¿Un colega que lea solo el título sabe qué
+%%    problema se resolvió, con qué método y qué se encontró?
+%%  Limitaciones: título de máximo 12 palabras (cabe en dos líneas),
+%%    sin siglas sin definir; autores con nombre completo; incluir
+%%    programa, sede, curso, profesor(a) y periodo. El logo de la
+%%    Universidad va arriba a la izquierda (archivo logo_unal_blanco.pdf).
+%% =====================================================================
+%% Use \\ para partir el título en dos líneas; el \parbox es necesario.
+\input{datos.tex}
+\title{\parbox{50cm}{\centering Difusión térmica no lineal:\\ diferencias finitas de orden dos}}
+\author{\Autores}
+\institute{\Programa, Universidad Nacional de Colombia, \Sede\\[.2em] Análisis Numérico --- Capstone Project\quad$\cdot$\quad \Profesor\quad$\cdot$\quad \Periodo}
+\begin{document}
+\maketitle[width=.96\linewidth,titletoblockverticalspace=5mm]
+\block{}{\centering\Large\textbf{Mensaje central:} En las pruebas, al dividir el paso espacial por dos y el temporal por cuatro, el error queda cerca de un cuarto.}
+\begin{columns}
+\column{.5}
+\block{1. Problema y objetivo}{
+\textbf{Motivación.} Estudiamos cómo se distribuye el calor en una barra cuya conductividad depende de la temperatura [1]. Esto hace que la ecuación sea no lineal y dificulta obtener soluciones exactas.
+
+Sea $u$ la temperatura adimensional (sin unidades), $x$ la posición, $t$ el tiempo y $T$ el tiempo final. La barra tiene longitud normalizada 1; $f$ es la temperatura inicial, $g_0,g_L$ las temperaturas de los extremos y $A(u)=u^2/2$.
+\begin{equation}\label{p:modelo}
+\begin{cases} u_t=(A(u))_{xx},&0<x<1,\\
+ u(0,t)=g_0(t),\quad u(1,t)=g_L(t),&0<t\le T,\\
+ u(x,0)=f(x),&0\le x\le1.
+\end{cases}
+\end{equation}
+En (\ref{p:modelo}), la difusividad $D(u)=A'(u)=u$ mide la facilidad de difusión y se anula cuando $u=0$. Es un modelo idealizado.
+
+\textbf{Hipótesis.} Datos no negativos y acotados, con coincidencia en los extremos al inicio; fronteras dos veces diferenciables. Hay una única solución en sentido débil (integral), que depende continuamente del dato inicial para fronteras comunes [4]. El análisis del orden requiere derivadas acotadas $u_{tt}$ y $(A(u))_{xxxx}$.
+
+\textbf{Objetivo.} Comparar dos métodos de diferencias finitas en error, estabilidad y coste, y comprobar sus predicciones en MATLAB.
+}
+\block{2. Método y análisis}{
+Barra con $N$ subintervalos y tiempo con $M$ pasos: $h=1/N$, $k=T/M$, $r=k/h^2$. En $x_j=jh$, $t_n=nk$, aproximamos $u(x_j,t_n)$ por $w_j^n$. Euler y diferencias centradas [2,3] dan
+\begin{equation}\label{p:esquema}
+\begin{aligned}
+\text{FTCS: }w_j^{n+1}&=w_j^n+r\Delta_j A(w^n),\\
+\text{BTCS: }w_j^{n+1}&=w_j^n+r\Delta_j A(w^{n+1}),\\
+\Delta_j A(w)&=A(w_{j-1})-2A(w_j)+A(w_{j+1}).
+\end{aligned}
+\end{equation}
+FTCS (explícito: tiempo adelantado, espacio centrado) calcula el siguiente nivel; BTCS (implícito: tiempo atrasado, espacio centrado) resuelve las incógnitas juntas. En (\ref{p:esquema}) imponemos (\ref{p:modelo}) en nodos iniciales y extremos sin reducir el orden interior.
+
+\begin{center}
+\begin{tikzpicture}[x=2.20cm,y=3.35cm,every node/.style={font=\normalsize}]
+\foreach \off/\lab in {0/FTCS,8/BTCS}{\begin{scope}[xshift=\off*2.20cm]
+\foreach \j in {0,...,6}{\draw[gray!55,line width=2pt] (\j,0)--(\j,3);}
+\foreach \n in {0,...,3}{\draw[gray!55,line width=2pt] (0,\n)--(6,\n);}
+\foreach \j in {0,...,6}{\foreach \n in {0,...,3}{\fill[gray!55] (\j,\n) circle(8pt);}}
+\foreach \j in {0,...,6}{\draw[fill=green!45!black,draw=black,line width=2pt] (\j,0) ++(0,.09)--++(.14,-.09)--++(-.14,-.09)--++(-.14,.09)--cycle;}
+\foreach \j in {0,6}{\foreach \n in {1,...,3}{\draw[fill=orange!80!black,draw=black,line width=2pt] (\j,\n) ++(-.12,-.075) rectangle ++(.24,.15);}}
+\ifnum\off=0
+\foreach \j in {2,3,4}{\fill (\j,1) circle(8pt);\draw[->,line width=2.5pt] (\j,1.12)--(3,1.88);}\draw[fill=white,line width=2.5pt] (3,2) circle(8pt);
+\else
+\fill (3,1) circle(8pt);\draw[->,line width=2.5pt] (3,1.12)--(3,1.88);\foreach \j in {2,3,4}{\draw[fill=white,line width=2.5pt] (\j,2) circle(8pt);}\draw[<->,line width=2.5pt] (2.12,2)--(2.88,2);\draw[<->,line width=2.5pt] (3.12,2)--(3.88,2);\fi
+\node[above] at (3,3.15){\textbf{\lab}};\node[left] at (0,0){$t_0$};\node[left] at (0,1){$t_n$};\node[left] at (0,2){$t_{n+1}$};\node[below] at (0,0){$x_0$};\node[below] at (2,0){$x_{j-1}$};\node[below] at (3,0){$x_j$};\node[below] at (4,0){$x_{j+1}$};\node[below] at (6,0){$x_N$};
+\end{scope}}
+\end{tikzpicture}\\[.2em]
+\begin{tikzpicture}[every node/.style={font=\normalsize},x=1cm,y=1cm]
+\draw[fill=orange!80!black,line width=2pt] (0,0) rectangle ++(.6,.6);\node[anchor=west] at (.9,.3){Frontera};
+\draw[fill=green!45!black,line width=2pt] (15,.3)--++(.35,.35)--++(.35,-.35)--++(-.35,-.35)--cycle;\node[anchor=west] at (16,.3){Iniciales};
+\fill (0,-1.25) circle(8pt);\node[anchor=west] at (.9,-1.25){Conocidos};
+\draw[fill=white,line width=2.5pt] (15.35,-1.25) circle(8pt);\node[anchor=west] at (16,-1.25){Incógnitas};
+\end{tikzpicture}
+\end{center}
+\textbf{Sistema y coste.} BTCS usa Newton con una matriz tridiagonal (tres diagonales). FTCS por paso y cada corrección tridiagonal adaptada cuestan $\Order(N)$.
+\begin{tcolorbox}[colback=white,colframe=blocktitlebgcolor,boxrule=2pt,arc=1mm,title={\bfseries Cómo se calcula un paso de BTCS},coltitle=white,fontupper=\normalsize]
+\algrenewcommand\algorithmicwhile{\textbf{mientras}}
+\algrenewcommand\algorithmicdo{\textbf{hacer}}
+\algrenewcommand\algorithmicend{\textbf{fin}}
+\begin{algorithmic}[1]
+\State Partir del nivel anterior; imponer fronteras y calcular el residuo.
+\While{máximo residuo absoluto $>10^{-12}$}
+\State Resolver la corrección de Newton.
+\State Reducir la corrección por mitades hasta bajar el residuo.
+\State Actualizar incógnitas y residuo.
+\EndWhile
+\State Aceptar $w^{n+1}$; detener ante fallo.
+\end{algorithmic}
+\end{tcolorbox}
+
+\textbf{Predicciones (informe, sec. 4).}\par\smallskip\textbf{Consistencia.} Para soluciones suaves, error de truncamiento $\Order(k+h^2)$ por unidad de tiempo.\par\smallskip\textbf{Estabilidad.} Con las mismas fronteras y $0\le D(u)\le D_{\max}$, FTCS no amplifica diferencias en norma uno discreta si cumple la condición CFL (límite del paso temporal):
+\begin{equation}\label{p:cfl}2rD_{\max}\le1.\end{equation}
+BTCS mantiene esa estabilidad sin (\ref{p:cfl}). Ambos conservan cotas bajo estas condiciones.\par\smallskip\textbf{Convergencia.} Con las condiciones anteriores, soluciones suaves y datos exactos, $e^n$ es el error nodal, $C$ independiente de la malla y $\norm{v}_{1,h}=h\sum_{j=1}^{N-1}|v_j|$:
+\begin{equation}\label{p:conv}\max_n\norm{e^n}_{1,h}\le CT(k+h^2).\end{equation}
+La cota (\ref{p:conv}) supone resolver el sistema exactamente. Al refinar, se debe reducir la tolerancia de Newton. Con $k=0.2h^2$ predice orden dos.
+}
+\column{.5}
+\block{3. Resultados}{
+\textbf{Verificación del código.} Para $u=1+x/2+t/4$, ambos métodos dan error máximo global menor que $1.12\times10^{-14}$ ($N=20,M=400,T=0.1$).
+
+\textbf{Caso A: solución conocida.} Con $u=(1+x)^2/(4-6t)$, $T=0.1$, $k=0.2h^2$, medimos el error real y comprobamos (\ref{p:conv}) en seis mallas (cinco en tabla). $E$: error final en norma uno; $p$: orden al duplicar $N$; E/I: FTCS/BTCS.
+\begin{tikzfigure}[El error queda cerca de un cuarto al dividir $h$ por dos y $k$ por cuatro.]
+\includegraphics[width=.66\linewidth]{a_error.pdf}
+\end{tikzfigure}
+\begin{center}
+\textbf{Tabla 1.} Error final y orden observado.\\[.2em]
+\begin{tabular}{rcccc}\toprule
+$N$&$E_E$&$p_E$&$E_I$&$p_I$\\\midrule
+10&$1.60\times10^{-4}$&---&$2.51\times10^{-4}$&---\\
+20&$4.04\times10^{-5}$&1.98&$6.40\times10^{-5}$&1.98\\
+40&$1.01\times10^{-5}$&2.00&$1.61\times10^{-5}$&1.99\\
+80&$2.53\times10^{-6}$&2.00&$4.02\times10^{-6}$&2.00\\
+160&$6.34\times10^{-7}$&2.00&$1.00\times10^{-6}$&2.00\\\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Caso B: sin solución exacta conocida.} Con $f=1+0.5\sin^8(\pi x)$, extremos a 1, $k=0.2h^2$ y $T=0.1$, ambos mantienen temperaturas entre 1 y 1.5. Las diferencias entre mallas sucesivas disminuyen con orden dos; no son errores exactos.
+\begin{tikzfigure}[La barra se acerca a la temperatura de sus extremos (BTCS, $N=80$, $M=3200$).]
+\includegraphics[width=.66\linewidth]{b_perfiles.pdf}
+\end{tikzfigure}
+\textbf{Estabilidad y tiempo.} Para probar estabilidad, añadimos a $u=1$ la oscilación $10^{-6}\sin(39\pi x)$, de máxima frecuencia en la malla de $N=40$. Con $r=0.6$, tras 15 pasos FTCS la amplifica 150 veces y BTCS reduce su amplitud a $1.25\times10^{-7}$ de la inicial. Con $N=80$ fijo, BTCS muestra orden temporal uno.
+
+\textbf{Coste y temperaturas nulas.} Para error menor que $10^{-5}$ en A ($N=80$), ambos usan 1600 pasos entre los ensayados; BTCS resuelve 3200 sistemas. FTCS mantiene no negativo un pulso con zonas a cero ($N=200$, $M=2000$, $T=0.01$).
+}
+\block{4. Discusión y conclusiones}{
+\begin{itemize}
+\item \textbf{Precisión.} Figura 1 y tabla 1 confirman (\ref{p:conv}); con espacio fijo, dividir el paso temporal de BTCS por dos reduce la diferencia entre soluciones casi a la mitad.
+\item \textbf{Estabilidad.} La prueba de oscilaciones muestra por qué importa (\ref{p:cfl}); en la figura 2 la temperatura no sale del intervalo inicial.
+\item \textbf{Elección del método.} FTCS evita sistemas si cumple (\ref{p:cfl}); BTCS admite pasos mayores por estabilidad, no necesariamente por precisión (bloque 3).
+\item \textbf{Alcance.} El pulso del bloque 3 no se vuelve negativo, pero eso no demuestra (\ref{p:conv}) donde la difusividad se anula.
+\end{itemize}
+\textbf{Limitaciones y trabajo futuro.} Barra idealizada de una dimensión; estudiar el avance del pulso y probar conductividades de materiales reales.
+}
+\end{columns}
+\block[bodyinnersep=5mm]{}{
+\begin{minipage}[c]{.79\linewidth}\small
+\textbf{Referencias.} [1] D. W. Hahn y M. N. Özişik, \emph{Heat Conduction}, Wiley, 2012, cap. 1. [2] M. N. Özişik et al., \emph{Finite Difference Methods in Heat Transfer}, CRC Press, 2017, cap. 7. [3] R. J. LeVeque, \emph{Finite Difference Methods for Ordinary and Partial Differential Equations}, SIAM, 2007, cap. 9. [4] J. L. Vázquez, \emph{The Porous Medium Equation}, Oxford, 2007, sec. 5.7.
+\par\smallskip\textbf{Implementación.} MATLAB R2026b Update 2, funciones base, doble precisión; ejecutar \texttt{experimentos\_exporta\_4\_figuras.m}. Las gráficas se exportan directamente desde MATLAB en PDF vectorial.
+\end{minipage}\hfill
+\begin{minipage}[c]{.17\linewidth}\centering\qrcode[height=4.5cm]{\RepoURL}\\[.2em]{\small Código y datos}\end{minipage}
+}
+\end{document}

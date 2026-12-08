@@ -1,0 +1,41 @@
+Registro original de los ensayos, MATLAB R2026b Update 2 (GLNXA64).
+
+=== E1: SOLUCION AFIN ===
+Metodo: E
+Error global: 6.2172489379008766e-15
+Residuo maximo: 0.0000000000000000e+00
+Metodo: I
+Error global: 1.1102230246251565e-14
+Residuo maximo: 1.9985911797054667e-16
+
+=== E3: CASO B ===
+Metodo: E
+Minimo global: 1.0000000000000000e+00
+Maximo global: 1.5000000000000000e+00
+Newton medio: 0.0000000000000000e+00
+Residuo maximo: 0.0000000000000000e+00
+Metodo: I
+Minimo global: 1.0000000000000000e+00
+Maximo global: 1.5000000000000000e+00
+Newton medio: 1.5153125000000001e+00
+Residuo maximo: 9.9973362108294467e-13
+
+=== E6: DIFUSION DEGENERADA ===
+
+N = 100, M = 500
+Integral inicial: 2.6666662399999996e-01
+Integral final: 2.6666662400000007e-01
+Diferencia: 1.1102230246251565e-16
+Minimo final: 0.0000000000000000e+00
+Maximo final: 7.2348796565753382e-01
+Minimo global: 0.0000000000000000e+00
+Maximo global: 1.0000000000000000e+00
+
+N = 200, M = 2000
+Integral inicial: 2.6666666400000005e-01
+Integral final: 2.6666666400000005e-01
+Diferencia: 0.0000000000000000e+00
+Minimo final: 0.0000000000000000e+00
+Maximo final: 7.2346559093030982e-01
+Minimo global: 0.0000000000000000e+00
+Maximo global: 1.0000000000000000e+00

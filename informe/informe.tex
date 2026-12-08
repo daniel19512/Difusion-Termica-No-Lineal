@@ -1,0 +1,689 @@
+%% =====================================================================
+%%  PLANTILLA DE INFORME TÉCNICO — CAPSTONE PROJECT DE ANÁLISIS NUMÉRICO
+%% =====================================================================
+%%
+%%  Formato ......... carta, 11 pt, una columna, márgenes de 2.5 cm.
+%%  Compilación ..... pdflatex -> bibtex -> pdflatex -> pdflatex
+%%                    (Overleaf lo hace automáticamente).
+%%  Archivos ........ este .tex y logo_unal_negro.pdf en la misma carpeta.
+%%                    Las referencias se escriben en el bloque filecontents
+%%                    de abajo, que genera referencias.bib al compilar.
+%%
+%%  RELACIÓN CON EL PÓSTER
+%%  ----------------------
+%%  El póster es la SÍNTESIS del informe; el informe es su FUNDAMENTO.
+%%  Cada sección amplía un bloque del póster:
+%%
+%%      Póster                        Informe
+%%      Mensaje central ............  Resumen
+%%      1. Problema y objetivo .....  1. Introducción, 2. Planteamiento
+%%      2. Método y análisis .......  3. Método numérico, 4. Análisis teórico
+%%      3. Resultados ..............  5. Implementación y verificación,
+%%                                    6. Experimentos numéricos
+%%      4. Discusión y conclusiones   7. Discusión, 8. Conclusiones
+%%      Franja final ...............  Referencias, Apéndice C (código)
+%%
+%%  CÓMO USAR ESTA PLANTILLA
+%%  ------------------------
+%%  1. Cada sección contiene un recuadro gris "GUÍA" con la descripción,
+%%     las preguntas orientadoras, las limitaciones y lo que se espera
+%%     respecto al póster.
+%%  2. Escriba su contenido reemplazando los textos grises entre [ ... ].
+%%  3. Para la versión final cambie \guiastrue por \guiasfalse. El informe
+%%     entregado no debe contener guías ni texto entre corchetes.
+%%  4. Las figuras y tablas de las secciones 3 y 6 contienen DATOS
+%%     ILUSTRATIVOS que muestran el formato esperado. Sustitúyalos.
+%%  5. Consulte el informe de ejemplo (Crank-Nicolson para la ecuación del
+%%     calor) y compárelo con el póster del mismo ejemplo: así se ve la
+%%     diferencia de profundidad que se espera entre ambos documentos.
+%%
+%%  REGLAS GENERALES (se muestran también en la primera página)
+%%  ---------------------------------------------------------
+%%  * Extensión: cuerpo (de la Introducción a las Conclusiones) de 10 a 15
+%%    páginas; apéndices de 8 páginas como máximo; resumen de 150 a 250
+%%    palabras. No reduzca márgenes, letra ni interlineado.
+%%  * Póster e informe: está prohibido copiar párrafos del póster. Toda
+%%    afirmación del póster debe tener aquí su derivación, demostración o
+%%    evidencia completa, y el póster no puede afirmar nada que no esté en
+%%    el informe. Las figuras pueden reutilizarse, completas y mejoradas.
+%%  * Resultados teóricos en entornos de teorema o proposición, con
+%%    demostración propia o referencia precisa (obra y teorema, sección o página).
+%%  * Ecuaciones numeradas solo si se citan; notación coherente y
+%%    declarada en la tabla de notación.
+%%  * Figuras vectoriales (PDF o pgfplots), legibles impresas en blanco y
+%%    negro, con ejes rotulados y pies autocontenidos. Tablas con booktabs,
+%%    sin líneas verticales. Toda figura y tabla se cita en el texto.
+%%  * Toda cifra reportada es reproducible con el repositorio y se informa
+%%    con 3 cifras significativas, salvo justificación.
+%%  * En el cuerpo solo pseudocódigo; código fuente únicamente en el
+%%    Apéndice C (2 páginas como máximo).
+%%  * De 6 a 15 referencias, al menos la mitad libros de texto o artículos
+%%    con revisión por pares, todas citadas en el texto.
+%%  * Prohibido: capturas de pantalla, figuras pixeladas, resultados sin
+%%    parámetros reportados, afirmaciones sin evidencia.
+%% =====================================================================
+
+\documentclass[11pt, letterpaper]{article}
+
+%% ---------------------------------------------------------------------
+%%  PAQUETES (no modificar el formato: carta, 11 pt, márgenes de 2.5 cm)
+%% ---------------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+% Español con babel si está instalado; si no, se fijan los nombres a mano
+\IfFileExists{spanish.ldf}
+  {\usepackage[spanish, es-noshorthands, es-tabla]{babel}}
+  {\usepackage[english]{babel}
+   \addto\captionsenglish{%
+     \renewcommand{\figurename}{Figura}\renewcommand{\tablename}{Tabla}%
+     \renewcommand{\abstractname}{Resumen}\renewcommand{\refname}{Referencias}%
+     \renewcommand{\contentsname}{Contenido}\renewcommand{\appendixname}{Apéndice}%
+     \renewcommand{\proofname}{Demostración}}}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.5cm, headheight=14pt]{geometry}
+\usepackage{amsmath, amssymb, amsthm, bm}
+\usepackage{graphicx}
+\usepackage{booktabs, array}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usetikzlibrary{shapes.geometric}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{caption}
+\captionsetup{font=small, labelfont=bf}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage[spanish, noabbrev]{cleveref}
+
+%% ---------------------------------------------------------------------
+%%  ENTORNOS MATEMÁTICOS
+%% ---------------------------------------------------------------------
+\theoremstyle{plain}
+\newtheorem{teorema}{Teorema}[section]
+\newtheorem{lema}[teorema]{Lema}
+\newtheorem{proposicion}[teorema]{Proposición}
+\newtheorem{corolario}[teorema]{Corolario}
+\theoremstyle{definition}
+\newtheorem{definicion}[teorema]{Definición}
+\theoremstyle{remark}
+\newtheorem{observacion}[teorema]{Observación}
+\renewcommand{\proofname}{Demostración}
+\crefname{teorema}{teorema}{teoremas}       \Crefname{teorema}{Teorema}{Teoremas}
+\crefname{lema}{lema}{lemas}                \Crefname{lema}{Lema}{Lemas}
+\crefname{proposicion}{proposición}{proposiciones}
+\Crefname{proposicion}{Proposición}{Proposiciones}
+\crefname{corolario}{corolario}{corolarios} \Crefname{corolario}{Corolario}{Corolarios}
+\crefname{definicion}{definición}{definiciones}
+\Crefname{definicion}{Definición}{Definiciones}
+\crefname{observacion}{observación}{observaciones}
+\Crefname{observacion}{Observación}{Observaciones}
+\crefname{algorithm}{algoritmo}{algoritmos} \Crefname{algorithm}{Algoritmo}{Algoritmos}
+\crefname{section}{sección}{secciones}     \Crefname{section}{Sección}{Secciones}
+\crefname{subsection}{sección}{secciones}  \Crefname{subsection}{Sección}{Secciones}
+\crefname{appendix}{apéndice}{apéndices}   \Crefname{appendix}{Apéndice}{Apéndices}
+\crefname{table}{tabla}{tablas}            \Crefname{table}{Tabla}{Tablas}
+\crefname{figure}{figura}{figuras}         \Crefname{figure}{Figura}{Figuras}
+\crefname{equation}{}{}                    \Crefname{equation}{Ecuación}{Ecuaciones}
+\creflabelformat{equation}{(#2#1#3)}
+
+%% Pseudocódigo en español
+\floatname{algorithm}{Algoritmo}
+\algrenewcommand\algorithmicrequire{\textbf{Entrada:}}
+\algrenewcommand\algorithmicensure{\textbf{Salida:}}
+\algrenewcommand\algorithmicfor{\textbf{para}}
+\algrenewcommand\algorithmicwhile{\textbf{mientras}}
+\algrenewcommand\algorithmicdo{\textbf{hacer}}
+\algrenewcommand\algorithmicif{\textbf{si}}
+\algrenewcommand\algorithmicthen{\textbf{entonces}}
+\algrenewcommand\algorithmicelse{\textbf{si no}}
+\algrenewcommand\algorithmicend{\textbf{fin}}
+\algrenewcommand\algorithmicreturn{\textbf{devolver}}
+
+%% Código fuente (solo en apéndices)
+\lstset{basicstyle=\ttfamily\small, columns=fullflexible, frame=single,
+        breaklines=true, numbers=left, numberstyle=\tiny, xleftmargin=2em,
+        keywordstyle=\bfseries, commentstyle=\itshape\color{gray}}
+
+%% Notación
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\Order}{\mathcal{O}}
+\DeclareMathOperator{\tridiag}{tridiag}
+
+%% Encabezado y pie de página
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Análisis Numérico --- Informe técnico del Capstone Project}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+%% ---------------------------------------------------------------------
+%%  INTERRUPTOR DE GUÍAS  (\guiastrue = visibles | \guiasfalse = ocultas)
+%% ---------------------------------------------------------------------
+\newif\ifguias
+\guiasfalse
+%% ---------------------------------------------------------------------
+
+\tcbset{guiaestilo/.style={enhanced, breakable, colback=gray!8,
+    colframe=gray!55, boxrule=0.8pt, arc=1.5mm, left=4mm, right=4mm,
+    top=2mm, bottom=2mm, fonttitle=\bfseries\footnotesize,
+    fontupper=\small, before skip=6pt, after skip=10pt}}
+
+%% Guía de sección: #1 descripción, #2 preguntas, #3 limitaciones,
+%% #4 respecto al póster
+\newcommand{\guia}[4]{%
+  \ifguias
+  \begin{tcolorbox}[guiaestilo,
+      title={GUÍA DE LA SECCIÓN (se oculta con \texttt{\textbackslash guiasfalse})}]
+    \textbf{Descripción.} #1
+
+    \smallskip
+    \textbf{Preguntas orientadoras.}
+    \begin{itemize}[leftmargin=1.3em, itemsep=0em, topsep=0.1em]
+      #2
+    \end{itemize}
+
+    \smallskip
+    \textbf{Limitaciones.}
+    \begin{itemize}[leftmargin=1.3em, itemsep=0em, topsep=0.1em]
+      #3
+    \end{itemize}
+
+    \smallskip
+    \textbf{Respecto al póster.} #4
+  \end{tcolorbox}
+  \fi}
+
+%% Texto de relleno que el estudiante debe reemplazar
+\newcommand{\relleno}[1]{\textcolor{gray}{\textit{[#1]}}}
+
+%% ---------------------------------------------------------------------
+%%  REFERENCIAS: edite este bloque (formato BibTeX)
+%% ---------------------------------------------------------------------
+\input{datos.tex}
+\begin{document}
+\thispagestyle{plain}
+\noindent\begin{minipage}[c]{.36\textwidth}\includegraphics[width=\linewidth]{logo_unal_negro.pdf}\end{minipage}\hfill
+\begin{minipage}[c]{.58\textwidth}\raggedleft\small Análisis Numérico --- Capstone Project\\\Programa, Universidad Nacional de Colombia, \Sede\\Profesor(a): \Profesor\\\Periodo\end{minipage}
+\par\vspace{.6em}\noindent\rule{\textwidth}{.8pt}\vspace{1.2em}
+\begin{center}{\LARGE\bfseries Difusión térmica no lineal por diferencias finitas: contractividad y convergencia\par}\vspace{1em}{\large\Autores\par}\smallskip{\small\Programa, Universidad Nacional de Colombia\par}\smallskip{\small\Correo\par}\end{center}
+\begin{center}{\Large\bfseries Resumen}\end{center}
+
+\noindent
+Se estudia una ecuación de difusión térmica unidimensional con conductividad dependiente de la temperatura. A partir de la conservación de energía se construyen dos esquemas de diferencias finitas centradas en el espacio: adelantadas en tiempo (FTCS) y atrasadas en tiempo (BTCS). La no linealidad se conserva en el operador discreto; BTCS resuelve un sistema tridiagonal no lineal mediante Newton amortiguado. Se demuestra consistencia de primer orden temporal y segundo orden espacial, preservación de cotas y contractividad en norma uno discreta bajo una restricción de paso para FTCS y sin ella para BTCS. Para soluciones suficientemente suaves, la cota de error global es proporcional a la suma del paso temporal y el cuadrado del espacial. En MATLAB, al refinar de 80 a 160 subintervalos en un problema con solución exacta, los errores finales disminuyen de $2.53\times10^{-6}$ a $6.34\times10^{-7}$ para FTCS y de $4.02\times10^{-6}$ a $1.00\times10^{-6}$ para BTCS. Las diferencias entre mallas en un problema sin solución cerrada también presentan orden próximo a dos. El refinamiento temporal con espacio fijo confirma orden uno para BTCS. Una perturbación de alta frecuencia crece 150 veces con FTCS fuera de su restricción de estabilidad. El coste algebraico y la regularidad delimitan la elección del método.
+
+\medskip
+\noindent\textbf{Palabras clave:} conducción térmica no lineal; diferencias finitas; estabilidad; convergencia.
+
+
+\clearpage
+\section{Introducción}
+\subsection{Motivación física}
+La conducción térmica en una barra homogénea suele modelarse mediante la ecuación del calor con difusividad constante. Sin embargo, la conductividad térmica puede depender de la temperatura; por tanto, dos puntos con el mismo gradiente térmico pueden presentar flujos distintos. La ley de Fourier y el balance de energía permiten formular este problema, como se expone en \cite[capítulo 1]{hahn}. El tratamiento numérico de la difusión térmica no lineal se desarrolla en \cite[capítulo 7]{ozisik}.
+
+Sea $\Theta(X,\mathsf{t})$ la temperatura absoluta de una barra de sección constante, $\kappa(\Theta)$ su conductividad térmica y $\rho c_p$ su capacidad calorífica volumétrica, supuesta constante y positiva. Sin fuentes internas ni transporte convectivo, la ley de Fourier y el balance local de energía son
+\[
+ J=-\kappa(\Theta)\Theta_X,\qquad
+ \rho c_p\Theta_{\mathsf{t}}=-J_X.
+\]
+Como ley constitutiva idealizada se toma $\kappa(\Theta)=\kappa_*\Theta/\Theta_*$, con $\kappa_*,\Theta_*>0$. Si $\ell$ es una longitud de referencia, se definen $u=\Theta/\Theta_*$, $x=X/\ell$ y $t=\kappa_*\mathsf{t}/(\rho c_p\ell^2)$. El balance adimensional se convierte en
+\[
+ u_t=(D(u)u_x)_x=(A(u))_{xx},\qquad A(s)=\int_0^s D(z)\,dz,
+\]
+con $D(u)=u$ y $A(u)=u^2/2$. Para una conductividad constante se recupera la ecuación del calor lineal. La ley constitutiva seleccionada permite estudiar la no linealidad y la degeneración cuando $u=0$. Es un modelo idealizado, no una ley universal de conductividad ni una simulación calibrada de un material real. Los ensayos con temperaturas positivas representan conducción térmica; el caso degenerado con $u=0$ es una prueba matemática límite, no una predicción experimental a cero absoluto.
+
+\subsection{Pregunta de investigación y objetivos}
+¿Es posible extender la construcción FTCS y BTCS de la ecuación del calor a una difusividad dependiente de $u$, garantizando que la no linealidad no destruya la estabilidad ni la convergencia? El objetivo general es construir y comparar dos esquemas que discreticen directamente la forma conservativa. Los objetivos específicos son: (i) formular un problema de valor inicial y de frontera (PVIF) y establecer sus hipótesis; (ii) deducir los esquemas y demostrar su buen planteamiento discreto, consistencia, estabilidad y convergencia; (iii) verificar la implementación con soluciones exactas y contrastar la teoría mediante refinamientos y perturbaciones; (iv) valorar el coste y el alcance de los resultados cuando la difusividad se anula.
+
+Los esquemas explícitos clásicos son sencillos y de coste lineal por nivel, pero su paso está limitado por la difusión; los implícitos permiten pasos mayores al precio de resolver sistemas algebraicos. Holmes \cite[sección 3.2]{holmes} y LeVeque \cite[capítulos 1 y 9]{leveque} desarrollan estas alternativas para problemas parabólicos; Özişik et al. \cite[capítulo 7]{ozisik} estudian su extensión a difusión no lineal. Para el caso degenerado, Vázquez \cite[capítulos 5 y 7]{vazquez} distingue soluciones débiles y regularidad clásica. La brecha abordada aquí no es la ausencia de métodos, sino la comparación verificable de estabilidad no lineal, precisión y trabajo algebraico para una misma ley térmica, sin extrapolar la estabilidad lineal a estados arbitrarios.
+
+\noindent\textbf{Contribuciones.}
+\begin{itemize}[nosep,leftmargin=1.5em]
+\item Construcción de FTCS y BTCS en forma conservativa y formulación tridiagonal del sistema implícito.
+\item Demostración directa de contractividad no lineal y cota global de error, incluyendo el residuo algebraico.
+\item Comparación reproducible de errores, órdenes, amplificación y coste, con una prueba adicional de degeneración.
+\end{itemize}
+La sección 2 formula el problema; la 3 construye los métodos; la 4 establece sus propiedades; las secciones 5 y 6 documentan la verificación y los experimentos; las secciones 7 y 8 discuten la evidencia y responden a los objetivos.
+\section{Planteamiento del problema}
+\subsection{Modelo continuo y clasificación}
+Sobre $\Omega=(0,L)$ y $0<t\le T$, consideramos el PVIF de Dirichlet
+\begin{equation}\label{eq:modelo}
+\begin{cases}
+ u_t=(A(u))_{xx}, & (x,t)\in\Omega\times(0,T],\\
+ u(0,t)=g_0(t),\quad u(L,t)=g_L(t),&0\le t\le T,\\
+ u(x,0)=f(x),&0\le x\le L.
+\end{cases}
+\end{equation}
+Supondremos que los datos toman valores en $[a,b]$, con $0\le a<b$, que $A\in C^1([a,b])$ y que $0\le A'(s)\le D_{\max}$ allí. Para aplicar la regla de la cadena clásica suponemos además $A\in C^2$ en el intervalo relevante. La expansión de \eqref{eq:modelo} es
+\[
+ u_t=A'(u)u_{xx}+A''(u)(u_x)^2.
+\]
+La EDP es cuasilineal, de orden dos espacial y uno temporal. Es uniformemente parabólica si $A'(u)\ge d_0>0$ y degenerada si $A'$ puede anularse. Se excluye la difusión hacia atrás ($A'<0$).
+
+La elección principal es
+\begin{equation}\label{eq:pm}
+ A(u)=\tfrac12u^2,\qquad D(u)=u,\qquad u_t=uu_{xx}+(u_x)^2,\qquad u\ge0.
+\end{equation}
+En el intervalo no negativo $[a,b]$, $D_{\max}=b$. Aunque los experimentos se centran en esta ley cuadrática, el análisis discreto se desarrolla para una función $A$ monótona general. Para las iteraciones algebraicas de Newton se prolonga $A$ a toda la recta mediante $A(s)=s|s|/2$. Esta función es $C^1$ y monótona, y no altera la ecuación en el régimen físico $s\ge0$.
+
+\subsection{Buen planteamiento y regularidad}
+La compatibilidad básica de los datos exige $f(0)=g_0(0)$ y $f(L)=g_L(0)$. Para regularidad clásica hasta las esquinas se requieren además las compatibilidades de orden superior correspondientes, por ejemplo $g'_0(0)=(A(f))_{xx}(0)$ y su análoga en $L$. Para la ley cuadrática, se aplica la teoría del problema de Dirichlet no lineal de Vázquez \cite[sección 5.7, teoremas 5.13 y 5.14]{vazquez}.
+\begin{teorema}[Buen planteamiento continuo: caso cuadrático]\label{th:continuo}
+Sean $f$ no negativa y acotada y $g_0,g_L$ no negativas, de clase $C^2([0,T])$. Con $A(s)=s|s|/2$, el problema \eqref{eq:modelo} admite una única solución débil de energía, con $A(u)\in L^2(0,T;H^1(0,L))$. La solución satisface comparación y permanece entre las cotas de los datos. Para fronteras fijas, la dependencia respecto del dato inicial es contractiva en $L^1$ (\cite[capítulo 5, problema 5.9(ii), ecuación (5.95)]{vazquez}).
+\end{teorema}
+En la referencia, el dato de frontera se prescribe para $A(u)$: su levantamiento lineal en $x$ tiene derivadas temporales hasta orden dos acotadas; el dato inicial acotado satisface la condición de integrabilidad de la energía y el término fuente es cero. La contractividad con fronteras comunes se fundamenta en la desigualdad de Kato: para $z=u-v$ y $q=A(u)-A(v)$, $\partial_t|z|\le\partial_{xx}|q|$ en distribuciones. La monotonía estricta de $A$ hace coincidir los signos de $z$ y $q$. En el régimen suave, al integrar en el espacio, el término de frontera de $|q|$ no aumenta la integral de $|z|$ porque $q$ se anula en las fronteras. Para soluciones de energía, la estimación se obtiene pasando al límite en las aproximaciones del teorema 5.14, como plantea la ecuación (5.95) de la referencia. No se afirma contractividad respecto de fronteras distintas. Si $a>0$ y los datos son suaves y compatibles, el régimen es uniformemente parabólico; el orden del método requiere además las derivadas acotadas de la proposición \ref{prop:cons}. El caso degenerado puede presentar interfaces de regularidad reducida y propagación finita \cite[capítulo 14]{vazquez}, en contraste con la propagación instantánea del calor lineal en la recta. La existencia débil no garantiza la regularidad clásica requerida para la cota numérica.
+\subsection{Balance, disipación y métricas}
+Integrando \eqref{eq:modelo} en el espacio se obtiene
+\[
+ \frac{d}{dt}\int_0^L u(x,t)\,dx=(A(u))_x(L,t)-(A(u))_x(0,t).
+\]
+Así, el problema de Dirichlet no conserva en general la energía térmica: las fronteras pueden aportar o extraer calor. Con flujo nulo, la integral de $u$, proporcional a la energía térmica respecto de la referencia cero del modelo, se conserva. Si ambas fronteras tienen valor constante $c$, al multiplicar la ecuación por $u-c$ e integrar por partes resulta
+\[
+ \frac{d}{dt}\frac12\int_0^L (u-c)^2\,dx=-\int_0^L A'(u)(u_x)^2\,dx\le0.
+\]
+La disipación orienta la lectura del caso B; la escala difusiva $h^2/D_{\max}$ restringe el paso explícito \cite[capítulo 9]{leveque}.
+
+La tabla \ref{tab:notacion} reúne la notación. La norma uno discreta aproxima el error absoluto integrado; la norma infinito mide el máximo nodal.
+\begin{table}[H]
+\centering\caption{Notación y significado de las magnitudes empleadas.}\label{tab:notacion}
+\begin{tabular}{p{.35\linewidth}p{.57\linewidth}}\toprule
+Símbolo & Definición\\\midrule
+$\Theta,X,\mathsf t,\Theta_*,\kappa_*,\ell$ & Temperatura, posición, tiempo; escalas térmicas y de longitud.\\
+$\kappa,\rho,c_p,J$ & Conductividad, densidad, calor específico y flujo.\\
+$L,T,\Omega,Q$ & Longitud, tiempo final, dominio y cilindro espacio-temporal.\\
+$A,D=A',q=A(u),a,b,d_0,D_{\max}$ & Potencial, difusividad, $A(u)$ y cotas respectivas.\\
+$f,g_0,g_L$; $N,M,h,k,r$ & Datos inicial y de frontera; subintervalos, pasos y $k/h^2$.\\
+$x_j,t_n,w_j^n,U_j^n,W^n,U^n$ & Nodos, valores aproximado y exacto, vectores interiores.\\
+$K,\delta_h^2,B^n,I,e_i,Z$ & Matriz tridiagonal, diferencia segunda, vector de frontera, identidad, vector canónico e incógnita.\\
+$\tau_j^n,e^n,C_t,C_x$ & Truncamiento, error global $U^n-W^n$ y sus constantes.\\
+$\norm{v}_{1,h},\norm{v}_\infty$ & $h\sum_{j=1}^{N-1}|v_j|$, $\max_{1\le j<N}|v_j|$.\\
+$F,J_F,R^{n+1},\eta,s_n$ & Residuo, jacobiano, residuo de paso, tolerancia, correcciones.\\
+$S_E,S_I,G_E,G_I,\bar u,D_*,\theta,\phi$ & Avances, factores, estado constante, difusividad, frecuencia y modo.\\
+$p,E_{1,h},E_{\infty,h},R_h,\mathcal D_h,\mathcal D_k$ & Orden, errores finales, restricción y diferencias entre mallas.\\
+\bottomrule\end{tabular}\end{table}
+
+
+En el caso A se verifica la solución exacta por sustitución (sección 6.2), lo que permite evaluar $E_{1,h}=\norm{e^M}_{1,h}$ y $E_{\infty,h}=\norm{e^M}_\infty$. En B se comparan mallas anidadas en los mismos nodos y tiempo, sin identificarlas con el error verdadero. Todos los ensayos son adimensionales con $L=1$.
+\section{Método numérico}\label{sec:metodo}
+\subsection{Discretización del dominio y de la ecuación}
+Se divide $[0,L]$ en $N$ subintervalos uniformes y $[0,T]$ en $M$ intervalos temporales. Se definen $x_j=jh$, $j=0,\ldots,N$, y $t_n=nk$, $n=0,\ldots,M$, siguiendo la construcción de diferencias finitas de \cite[sección 3.2]{holmes} (aquí $N$ denota subintervalos). Se pretende aproximar $u$ en cada par $(x_j,t_n)$. Para una función $q$ suficientemente regular, los desarrollos de Taylor a ambos lados de $x_j$ producen
+\[
+ q(x_j\pm h)=q(x_j)\pm hq_x+\tfrac{h^2}{2}q_{xx}\pm\tfrac{h^3}{6}q_{xxx}+O(h^4).
+\]
+Al sumar las expansiones, despejar y dividir entre $h^2$, resulta la aproximación centrada de segundo orden. Aquí se aplica a $q(x,t)=A(u(x,t))$, no al producto de derivadas de $u$ por separado:
+\[
+ \delta_h^2 q_j=\frac{q_{j-1}-2q_j+q_{j+1}}{h^2}=q_{xx}(x_j)+O(h^2).
+\]
+En el tiempo, la expansión $u(x_j,t_n+k)=u(x_j,t_n)+ku_t(x_j,t_n)+O(k^2)$ da $(U_j^{n+1}-U_j^n)/k=u_t(x_j,t_n)+O(k)$; al expandir hacia atrás desde $t_{n+1}$ se obtiene la misma diferencia con derivada en ese nivel y error $O(k)$. Se usan así diferencias hacia adelante o hacia atrás, ambas de primer orden \cite[capítulo 9]{leveque}. Se obtienen los siguientes métodos.
+\begin{definicion}[FTCS: esquema explícito]\label{def:ftcs}
+Para $j=1,\ldots,N-1$, $n=0,\ldots,M-1$,
+\begin{equation}\label{eq:ftcs}
+ w_j^{n+1}=w_j^n+r\{A(w_{j-1}^n)-2A(w_j^n)+A(w_{j+1}^n)\}.
+\end{equation}
+\end{definicion}
+La ecuación se evalúa en $t_n$ y todos los valores del lado derecho ya se conocen. No se requiere resolver ningún sistema. La actualización debe ser simultánea, sin sobreescribir un vecino antes de utilizarlo.
+\begin{definicion}[BTCS: esquema implícito]\label{def:btcs}
+La ecuación se evalúa en $t_{n+1}$ y la incógnita satisface
+\begin{equation}\label{eq:btcs}
+ w_j^{n+1}=w_j^n+r\{A(w_{j-1}^{n+1})-2A(w_j^{n+1})+A(w_{j+1}^{n+1})\}.
+\end{equation}
+\end{definicion}
+La diferencia espacial es idéntica, pero se resuelve un sistema no lineal acoplado. La figura \ref{fig:stencil} resume las dependencias. \subsection{Condiciones de frontera e inicialización}
+En ambos esquemas se fija $w_j^0=f(x_j)$ y $w_0^n=g_0(t_n)$, $w_N^n=g_L(t_n)$ para todo nivel temporal. En FTCS se usan las fronteras antiguas para avanzar y luego se imponen las nuevas; en BTCS se incorporan las fronteras futuras al residuo antes de resolver. Estos valores se imponen exactamente, sin aproximar derivadas de frontera ni reducir el orden interior. Estos detalles son necesarios cuando los datos dependen del tiempo.
+\begin{figure}[ht!]\centering
+\begin{tikzpicture}[scale=1.05]
+\foreach \s/\lab in {0/FTCS,5/BTCS}{
+\begin{scope}[xshift=\s cm]
+\foreach \i in {0,1,2}{\draw[gray!50] (\i,0)--(\i,1.15);\node[below] at (\i,0){\scriptsize $x_{\ifnum\i=0 j-1\else\ifnum\i=1 j\else j+1\fi\fi}$};}
+\draw[gray!50] (0,0)--(2,0) (0,1.15)--(2,1.15);
+\node[left] at (0,0){\scriptsize $t_n$};\node[left] at (0,1.15){\scriptsize $t_{n+1}$};
+\ifnum\s=0 \foreach \i in {0,1,2}{\fill (\i,0) circle(2.8pt);\draw[->,thick] (\i,.07)--(1,1.05);}\draw[fill=white,thick] (1,1.15) circle(3pt);
+\else \fill (1,0) circle(2.8pt);\draw[->,thick] (1,.08)--(1,1.05);\foreach \i in {0,1,2}{\draw[fill=white,thick] (\i,1.15) circle(3pt);}\draw[<->,thick] (.12,1.15)--(.88,1.15);\draw[<->,thick] (1.12,1.15)--(1.88,1.15);\fi
+\node at (1,1.65){\bfseries \lab};\end{scope}}
+\end{tikzpicture}
+\caption{Plantillas computacionales: nodos conocidos (llenos) e incógnitas (vacíos). FTCS avanza directamente; BTCS acopla las incógnitas futuras.}\label{fig:stencil}
+\end{figure}
+\subsection{Forma matricial, flujo y computabilidad}
+Sea $K=\tridiag(1,-2,1)\in\R^{(N-1)\times(N-1)}$. Denotamos $A(W)$ el vector que resulta de aplicar $A$ componente a componente y $B^n=A(g_0(t_n))e_1+A(g_L(t_n))e_{N-1}$, donde $e_i$ es el vector canónico. Con esta convención, las ecuaciones \eqref{eq:ftcs} y \eqref{eq:btcs} se escriben como
+\[
+ W^{n+1}=W^n+r\{KA(W^n)+B^n\},\qquad
+ F(Z)=Z-W^n-r\{KA(Z)+B^{n+1}\}=0.
+\]
+FTCS cuesta $O(N)$ por paso. En BTCS, $Z=W^{n+1}$ es la raíz buscada; su jacobiano es
+\begin{equation}\label{eq:jac}
+ J_F(Z)=I-rK\operatorname{diag}(A'(Z_1),\ldots,A'(Z_{N-1})).
+\end{equation}
+Las entradas diagonales son $1+2rA'(Z_j)$, las subdiagonales de la fila $j$ son $-rA'(Z_{j-1})$ y las superdiagonales $-rA'(Z_{j+1})$. El jacobiano no es simétrico en general. Para $A'\ge0$ es estrictamente dominante por columnas y tiene inversa no negativa (véase la sección 4). Se aplica Newton a partir de $Z^{(0)}=W^n$, resolviendo en cada iteración
+\[
+ J_F(Z^{(\ell)})\,d^{(\ell)}=-F(Z^{(\ell)}),\qquad
+ Z^{(\ell+1)}=Z^{(\ell)}+\alpha_\ell d^{(\ell)}.
+\]
+El parámetro $\alpha_\ell$ comienza en 1 y se divide por dos si no reduce el residuo. Cerca de una raíz positiva y con jacobiano Lipschitz e invertible, Newton con paso completo tiene convergencia cuadrática local; el amortiguamiento es una medida práctica, no una prueba de convergencia global de Newton \cite[capítulo 4]{driscoll}. El buen planteamiento del sistema y el éxito del solucionador iterativo son propiedades distintas.
+
+El flujo numérico entre dos nodos se define como $J_{j+1/2}=-[A(w_{j+1})-A(w_j)]/h$. Los esquemas tienen la forma de un balance $w_j^{n+1}-w_j^n=-k(J_{j+1/2}-J_{j-1/2})/h$, evaluando el flujo en el nivel temporal correspondiente. Al sumar sobre los nodos interiores se telescopa:
+\[
+ h\sum_{j=1}^{N-1}(w_j^{n+1}-w_j^n)=k(J_{1/2}-J_{N-1/2}).
+\]
+Esto permite verificar el balance y entender por qué una discretización de $A(u)$ es preferible a aproximar por separado $A'(u)u_{xx}$ y $A''(u)u_x^2$: el segundo enfoque no garantiza esta identidad. En particular, para $A(u)=u^2/2$, el flujo es $-(w_{j+1}+w_j)(w_{j+1}-w_j)/(2h)$, con movilidad media entre nodos.
+
+El almacenamiento de dos niveles requiere $O(N)$ memoria, salvo que se conserve la historia completa. Una resolución tridiagonal por eliminación adaptada cuesta $O(N)$ por iteración de Newton \cite[capítulos 2 y 9]{leveque}; si se realizan $s_n$ correcciones, el coste total de BTCS es $O(N\sum_n s_n+NM)$, sin contar un posible número adicional de evaluaciones de residuo por amortiguamiento. FTCS cuesta $O(NM)$ y, con $k\sim h^2$, el coste en una dimensión es $O(N^3)$ para tiempo final fijo. BTCS evita esa restricción de estabilidad, pero no el requisito de reducir $k$ para aumentar precisión. No se adopta Crank--Nicolson: aunque eleva el orden temporal para soluciones suaves, exige otro análisis de monotonía no lineal; aquí se compara la pareja de Euler de primer orden para aislar la diferencia de estabilidad.
+\begin{algorithm}[h!]
+\caption{Avance de diferencias finitas para el PVIF}\label{alg:avance}
+\begin{algorithmic}[1]
+\Require $N,M,T,f,g_0,g_L,A,A'$, método y tolerancia $\eta$
+\Ensure $W^M$, diagnósticos y perfiles solicitados
+\State Construir la malla; inicializar $w_j^0=f(x_j)$ e imponer fronteras
+\For{$n=0,\ldots,M-1$}
+\If{FTCS} \State Actualizar simultáneamente mediante \eqref{eq:ftcs}; imponer fronteras futuras
+\Else \State $Z\gets W^n$; construir $F$ con fronteras futuras
+\While{$\norm{F(Z)}_\infty>\eta$ y quedan iteraciones}
+\State Resolver $J_F(Z)d=-F(Z)$; reducir $\alpha$ desde 1 (máx. 40 intentos)
+\State Si no baja el residuo, detener con fallo; si baja, $Z\gets Z+\alpha d$
+\EndWhile
+\State Si no cumple tolerancia, detener con fallo; $W^{n+1}\gets Z$
+\EndIf
+\State Guardar diagnósticos; conservar perfiles requeridos
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+\section{Análisis teórico}
+\subsection{Consistencia}
+Para calcular el error de truncamiento local (LTE), se sustituye la solución exacta en el esquema y se divide la discrepancia por $k$, conforme al enfoque de \cite[capítulo 9]{leveque}. Denotemos por $U_j^n=u(x_j,t_n)$ y por $q=A(u)$. El residuo normalizado de FTCS y BTCS es, respectivamente,
+\[
+ \tau_{E,j}^n=\frac{U_j^{n+1}-U_j^n}{k}-\delta_h^2q_j^n,\qquad
+ \tau_{I,j}^{n+1}=\frac{U_j^{n+1}-U_j^n}{k}-\delta_h^2q_j^{n+1}.
+\]
+\begin{proposicion}[Consistencia]\label{prop:cons}
+Si $u_{tt}$ y $\partial_x^4(A(u))$ son continuas y acotadas en la clausura del dominio espacio-temporal, entonces para ambos esquemas
+\begin{equation}\label{eq:lte}
+ |\tau|\le \tfrac{k}{2}\norm{u_{tt}}_{\infty,Q}+\tfrac{h^2}{12}\norm{\partial_x^4(A(u))}_{\infty,Q}=C_t k+C_xh^2.
+\end{equation}
+\end{proposicion}
+\begin{proof}
+Para FTCS se expande $u(x_j,t_{n+1})$ alrededor de $t_n$. Existe $\xi\in(t_n,t_{n+1})$ tal que
+\[
+ \frac{U_j^{n+1}-U_j^n}{k}=u_t(x_j,t_n)+\tfrac{k}{2}u_{tt}(x_j,\xi).
+\]
+Por Taylor con resto de Lagrange aplicado a $q(x_j+h,t_n)$ y $q(x_j-h,t_n)$, existen $\zeta_\pm\in(x_j-h,x_j+h)$ tales que
+\[
+ \delta_h^2q_j^n=q_{xx}(x_j,t_n)+\frac{h^2}{24}(q_{xxxx}(\zeta_+,t_n)+q_{xxxx}(\zeta_-,t_n)).
+\]
+Al restar y utilizar la EDP, $u_t-q_{xx}=0$, solo permanecen los dos restos. Para BTCS se expande $u(x_j,t_n)$ alrededor de $t_{n+1}$: el resto temporal cambia de signo y la diferencia espacial se evalúa en el tiempo futuro. La misma cota absoluta \eqref{eq:lte} resulta. El LTE tiende a cero independientemente al tender $h,k$ a cero, lo cual demuestra consistencia.
+\end{proof}
+Si existen derivadas adicionales, los términos principales son $\tau_E=\tfrac{k}{2}u_{tt}-\tfrac{h^2}{12}q_{xxxx}+o(k+h^2)$ y $\tau_I=-\tfrac{k}{2}u_{tt}-\tfrac{h^2}{12}q_{xxxx}+o(k+h^2)$, evaluados en sus tiempos respectivos. Así, aun siendo del mismo orden, los métodos pueden tener constantes distintas o cancelaciones entre errores. El defecto de un paso sin normalizar es $k\tau$, no $\tau$. La condición de regularidad concierne a la composición $A(u)$, no solamente a $u$.
+
+\subsection{Estabilidad y principio de comparación: FTCS}
+Definimos $S_E$ como la aplicación de avance con fronteras fijas en cada paso. El valor actualizado en un nodo es la función
+\[
+ H(v_-,v,v_+)=v+r\{A(v_-)-2A(v)+A(v_+)\}.
+\]
+Sus derivadas parciales son $rA'(v_-)$, $1-2rA'(v)$ y $rA'(v_+)$. Todas son no negativas bajo la condición
+\begin{equation}\label{eq:cfl}
+ 2rD_{\max}\le1\quad\Longleftrightarrow\quad k\le \frac{h^2}{2D_{\max}}\quad(D_{\max}>0).
+\end{equation}
+Esta es la condición de Courant--Friedrichs--Lewy (CFL) difusiva. Entonces $H$ es monótona en cada argumento. Comparando con los perfiles constantes $a$ y $b$, para los cuales $H(a,a,a)=a$ y $H(b,b,b)=b$, se deduce por inducción que los datos en $[a,b]$ generan aproximaciones en $[a,b]$. En particular, se preserva la no negatividad si $a=0$. Cuando $D_{\max}=0$ no hay restricción, pues la difusión se anula sobre el intervalo.
+\begin{teorema}[Estabilidad no lineal de FTCS]\label{th:estE}
+Supóngase $0\le A'\le D_{\max}$ sobre $[a,b]$ y que dos estados interiores $V,W$ y las fronteras comunes pertenecen a ese intervalo. Si se cumple \eqref{eq:cfl}, entonces
+\begin{equation}\label{eq:contrE}
+ \norm{S_E(V)-S_E(W)}_{1,h}\le\norm{V-W}_{1,h}.
+\end{equation}
+\end{teorema}
+\begin{proof}
+Sea $e=V-W$ y defínase $d_j=\int_0^1 A'(W_j+\theta e_j)\,d\theta$. Por el teorema fundamental del cálculo, $A(V_j)-A(W_j)=d_je_j$, con $0\le d_j\le D_{\max}$. Las fronteras comunes hacen que su diferencia sea cero. Por tanto,
+\[
+ S_E(V)-S_E(W)=(I+rK\operatorname{diag}(d_j))e=:Pe.
+\]
+La columna $j$ de $P$ tiene diagonal $1-2rd_j$ y hasta dos entradas vecinas $rd_j$. Todas son no negativas por \eqref{eq:cfl} y cada columna suma a lo sumo uno (en las columnas junto a la frontera puede faltar un vecino). De esta manera,
+\[
+ \norm{Pe}_{1,h}\le h\sum_j\Big(\sum_i P_{ij}\Big)|e_j|\le\norm{e}_{1,h}.
+\]
+La estimación es uniforme respecto a $h,k$ y al número de pasos.
+\end{proof}
+Esta prueba usa el operador no lineal completo, mediante pendientes secantes, y no se restringe a perturbaciones infinitesimales. Está relacionada con el principio de no expansividad para aplicaciones monótonas \cite{crandall}. No se afirma contractividad en norma infinito para diferencias arbitrarias entre estados: las sumas por filas pueden superar uno, aunque el principio del máximo sí controla el rango de cada estado.
+
+\subsection{Existencia, unicidad y estabilidad: BTCS}
+\begin{teorema}[Buen planteamiento y estabilidad no lineal de BTCS]\label{th:estI}
+Para cualquier $r\ge0$, si $A\in C^1([a,b])$, $0\le A'\le D_{\max}$ y los datos pertenecen a $[a,b]$, el sistema \eqref{eq:btcs} tiene una única solución en dicho intervalo. El avance $S_I$ es no expansivo en $\norm{\cdot}_{1,h}$ para las mismas fronteras futuras, sin restricción CFL.
+\end{teorema}
+La demostración completa (existencia por Brouwer, unicidad, contractividad y comparación por M-matriz) se presenta en el Apéndice \ref{app:btcs}.
+\subsection{Relación con von Neumann: estabilidad linealizada}
+El análisis clásico de estabilidad mediante modos de Fourier para la ecuación del calor lineal se expone en \cite[capítulo 9]{leveque}. Para aplicarlo a la linealización del modelo, escribimos $u=\bar u+\varepsilon v$, donde $\bar u$ es constante y $D_*=A'(\bar u)\ge0$. Reteniendo solo términos de primer orden en $\varepsilon$, la ecuación se reduce a $v_t=D_*v_{xx}$. En el interior de una malla infinita, el ansatz $v_j^n=G^n\exp(\mathrm i j\theta)$, $\theta\in[-\pi,\pi]$, produce
+\begin{equation}\label{eq:amp}
+ G_E=1-4rD_*\sin^2(\theta/2),\qquad
+ G_I=\frac{1}{1+4rD_*\sin^2(\theta/2)}.
+\end{equation}
+La deducción se desarrolla en el Apéndice \ref{app:fourier}. FTCS satisface $|G_E|\le1$ para todos los modos de la malla infinita si y solo si $rD_*\le1/2$; BTCS satisface $0<G_I\le1$ para todo $r\ge0$. Este diagnóstico lineal local no reemplaza los teoremas \ref{th:estE} y \ref{th:estI}.
+
+\subsection{Convergencia}
+\begin{teorema}[Cota global de error]\label{th:conv}
+Bajo las hipótesis de consistencia, las cotas de la solución exacta y las condiciones de estabilidad anteriores, y con datos iniciales y de frontera exactos, los esquemas satisfacen
+\begin{equation}\label{eq:err}
+ \max_{0\le n\le M}\norm{U^n-W^n}_{1,h}\le LT(C_t k+C_xh^2).
+\end{equation}
+En consecuencia, convergen con orden uno temporal y dos espacial en el sentido de esta cota, con CFL para FTCS.
+\end{teorema}
+\begin{proof}
+En FTCS, la solución exacta satisface $U^{n+1}=S_E(U^n)+k\tau_E^n$. Restando el esquema y usando \eqref{eq:contrE},
+\[
+ \norm{e^{n+1}}_{1,h}\le\norm{e^n}_{1,h}+k\norm{\tau_E^n}_{1,h}.
+\]
+En BTCS, al restar las ecuaciones exacta y numérica se obtiene $Ce^{n+1}=e^n+k\tau_I^{n+1}$ con $C$ como en el teorema \ref{th:estI}, ahora construido a partir de $U^{n+1}$ y $W^{n+1}$. Por \eqref{eq:coerc}, la misma recurrencia es válida. Puesto que $\norm{\tau}_{1,h}\le h(N-1)(C_t k+C_xh^2)\le L(C_t k+C_xh^2)$, y $e^0=0$, al sumar los $n$ pasos se deduce \eqref{eq:err} usando $nk\le T$.
+\end{proof}
+\subsection{Errores algebraicos y predicciones verificables}
+La prueba anterior se refiere a la raíz exacta del sistema algebraico. Si la solución computada de BTCS tiene residuo $R^{n+1}=F(W^{n+1})$ con $\norm{R^{n+1}}_\infty\le\eta$, la recurrencia incorpora un término $\norm{R^{n+1}}_{1,h}\le L\eta$. Si se utiliza la extensión monótona de $A$, la prueba secante de \eqref{eq:coerc} sigue siendo válida aunque el iterado final esté levemente fuera de la caja. La cota pasa a ser
+\begin{equation}\label{eq:res}
+ \max_n\norm{e^n}_{1,h}\le LT(C_t k+C_x h^2)+LM\eta.
+\end{equation}
+Por ello, para que la tolerancia no degrade asintóticamente la precisión, basta elegir $\eta=O(k(k+h^2))$, y para hacer despreciable su contribución se puede imponer $\eta=o(k(k+h^2))$. Una tolerancia fija no permite afirmar convergencia al límite para mallas arbitrariamente finas, pero sí se puede controlar el término $LM\eta$ para las mallas concretas del experimento.
+
+Con $k=rh^2$ fijo respecto a la relación de mallas, la cota global implica $O(h^2)$ o, equivalentemente, $O(k)$ a lo largo de esa trayectoria. No permite distinguir independientemente los órdenes a partir de una sola tabla con $r$ fijo. Para ello se añade un refinamiento temporal con $h$ fijo, comparando soluciones de la misma discretización espacial. Para $h$ fijo, el sistema semidiscreto tiene campo $h^{-2}(KA(W)+B(t))$, localmente Lipschitz en la caja física y suave en el caso A. Euler hacia atrás tiene defecto local $O(k^2)$ para una trayectoria semidiscreta dos veces diferenciable. La misma contractividad de $S_I$ suma esos defectos en $T/k$ pasos y da error temporal $O(k)$ respecto de esa trayectoria, con constante dependiente de $h$. La norma infinito se registra también como diagnóstico experimental; la demostración principal no establece una cota de orden dos en esa norma.
+
+La equivalencia de Lax--Richtmyer es lineal \cite[capítulo 9]{leveque}; aquí la convergencia resulta de la contractividad demostrada, sin recurrir a una constante de Lipschitz dependiente de $h^{-2}$.
+
+Los identificadores E1 a E7 designan los siete experimentos numéricos, descritos en la tabla \ref{tab:diseno}; no representan métodos adicionales.
+
+\begin{table}[h!]\centering\caption{Predicciones teóricas y experimentos que las contrastan.}\label{tab:pred}
+\begin{tabular}{p{.20\linewidth}p{.25\linewidth}p{.38\linewidth}l}\toprule
+Propiedad&Resultado&Predicción cuantitativa&Exp.\\\midrule
+Consistencia&Prop. \ref{prop:cons}&$O(k+h^2)$; defecto afín cero&E1,E2\\
+Convergencia&Teo. \ref{th:conv}&$p_h\simeq2$ si $k=0.2h^2$&E2,E3\\
+Orden temporal&\eqref{eq:err}&$p_t\simeq1$ con $h$ fijo&E4\\
+Estabilidad&Teos. \ref{th:estE}, \ref{th:estI}; \eqref{eq:amp}&$2rD_{\max}\le1$ para FTCS; BTCS sin CFL&E5\\
+Cotas&Teos. \ref{th:estE}, \ref{th:estI}&$1\le w\le1.5$ (B); $0\le w\le1$ (pulso)&E3,E6\\
+Coste&Sec. 3&$O(NM)$; BTCS añade sistemas&E7\\\bottomrule
+\end{tabular}\end{table}
+La tabla \ref{tab:pred} organiza el estudio experimental. La perturbación E5 examina la predicción linealizada y no sustituye la demostración de estabilidad no lineal.
+\section{Implementación y verificación}
+\subsection{Algoritmo y control del residuo}
+Se suministran dos archivos MATLAB: \texttt{resolver.m}, que encapsula los pasos temporales, y \texttt{experimentos\_exporta\_4\_figuras.m}, que genera los datos CSV y las gráficas; las tablas LaTeX se construyen desde esos CSV. El solucionador utiliza vectores columna, una matriz tridiagonal dispersa y el operador de resolución de sistemas lineales de MATLAB, sin construir inversas. Las iteraciones no lineales emplean un máximo de 30 comprobaciones del residuo y hasta 40 intentos de reducción del paso. La tolerancia de norma infinito del residuo no normalizado es $10^{-12}$. Se reporta un fallo explícito si no se logra la tolerancia o la reducción del residuo.
+
+
+
+El algoritmo \ref{alg:avance} separa datos, avance y medición. La ejecución se realizó en MATLAB Online R2026b Update 2 (26.2.0.3468271), Linux x86\_64, arquitectura GLNXA64, doble precisión; solo se requieren funciones base de MATLAB. Los cinco CSV de esa ejecución son la fuente de las tablas numéricas.
+
+\subsection{Protocolo de reproducción y diagnósticos}
+Desde la raíz del proyecto se ejecuta \texttt{run('matlab/experimentos\_exporta\_4\_figuras.m')} en MATLAB. El archivo \texttt{resolver.m} calcula las temperaturas en cada paso; el programa principal fija los datos de cada ensayo, organiza los resultados y guarda los archivos CSV. Los siete ensayos se identifican como E1 (solución afín), E2 (caso A con solución exacta), E3 (caso B sin solución exacta), E4 (refinamiento temporal), E5 (estabilidad), E6 (difusión de un pulso térmico) y E7 (error frente a coste). La tabla \ref{tab:diseno} reúne sus parámetros y métricas.
+
+En la verificación afín y en el caso A se compara la solución numérica con la expresión exacta. En el caso B se comparan los valores en nodos comunes de mallas sucesivamente más finas; las diferencias permiten estimar el orden sin conocer el error verdadero. Para estudiar la estabilidad se introduce una oscilación pequeña y se mide su amplitud después de 15 pasos. En el ensayo del pulso se registran los extremos de temperatura y la integral térmica, y en el estudio de coste se cuentan las actualizaciones nodales y los sistemas lineales resueltos.
+
+El archivo \texttt{validacion\_final.txt} contiene el registro de MATLAB de la prueba afín, los extremos y el residuo de Newton del caso B, y las integrales del pulso. Las tablas se obtienen de los cinco CSV de MATLAB; los valores se redondean únicamente para su presentación. Las cuatro gráficas experimentales son los PDF vectoriales exportados directamente por MATLAB, sin redibujar ni modificar sus curvas. El Apéndice \ref{app:protocolo} identifica los archivos de origen y el Apéndice C presenta el código esencial. Repositorio: \expandafter\url\expandafter{\RepoURL}.
+
+\subsection{E1: verificación con una solución afín}
+Para construir una prueba elemental, se propone $u(x,t)=b+ax+ct$. Al sustituir en \eqref{eq:pm} se obtiene $c=a^2$. Se eligen $a=1/2$, $b=1$, de modo que $u=1+x/2+t/4$, con datos compatibles $f(x)=1+x/2$, $g_0(t)=1+t/4$ y $g_L(t)=3/2+t/4$. La diferencia segunda centrada de $A(u)$ y la diferencia temporal son exactas porque $A(u)$ es cuadrática en $x$ y $u$ es afín en $t$. Así, ambos esquemas reproducen la solución en aritmética exacta. Con $N=20$, $M=400$, $T=0.1$ y $r=0.1$, los errores máximos espacio-temporales registrados fueron $6.22\times10^{-15}$ y $1.11\times10^{-14}$ para FTCS y BTCS, respectivamente. Los residuos máximos son cero para FTCS (no hay sistema algebraico) y $2.00\times10^{-16}$ para BTCS. Esta prueba verifica la actualización y las fronteras, pero no permite estimar el orden de convergencia porque el defecto de truncamiento se anula. El caso A, en cambio, presenta error de discretización no nulo.
+\section{Experimentos numéricos}
+\subsection{Diseño experimental}
+La tabla \ref{tab:diseno} concreta las predicciones de la tabla \ref{tab:pred}. E1 se desarrolla en la sección 5.3; E2--E7 se desarrollan a continuación. Se usa $L=1$ y la ley cuadrática.
+\begin{table}[H]\centering\caption{Diseño experimental; $T=0.1$ salvo E5 y E6. Las mallas se duplican.}\label{tab:diseno}
+\begin{tabular}{l>{\raggedright\arraybackslash}p{.25\linewidth}>{\raggedright\arraybackslash}p{.43\linewidth}>{\raggedright\arraybackslash}p{.17\linewidth}}\toprule
+Exp.&Pregunta&Configuración&Métrica\\\midrule
+E1&¿Avance exacto?&Afín; $N=20,M=400$&Error global\\
+E2&¿Orden esperado?&A; $N=10,\ldots,320$, $r=0.2$&Error, orden\\
+E3&¿Autoconvergencia?&B; $N=10,\ldots,640$, $r=0.2$&Diferencia, orden\\
+E4&¿Orden temporal?&A; BTCS, $N=80$, $M=10,\ldots,640$&Dos normas\\
+E5&¿Amplificación?&$N=40$, 15 pasos, $r=0.25,0.60$&Amplitud\\
+E6&¿Preserva cotas?&FTCS; $N=100,200$, $r=0.2,T=0.01$&Cotas, integral\\
+E7&¿Coste frente a error?&A; $N=80$, distintos $M$&Error, trabajo\\\bottomrule
+\end{tabular}\end{table}
+\subsection{E2: caso A, solución conocida y refinamiento conjunto}
+Se considera $T=0.1$, $L=1$, $A(u)=u^2/2$ y la solución exacta no estacionaria
+\begin{equation}\label{eq:exacta}
+ u(x,t)=\frac{(1+x)^2}{4-6t}.
+\end{equation}
+La sustitución directa verifica \eqref{eq:exacta} (Apéndice \ref{app:exacta}). Los datos son $f(x)=(1+x)^2/4$, $g_0(t)=1/d(t)$ y $g_L(t)=4/d(t)$; son compatibles y suaves para $T<2/3$. En $[0,1]\times[0,0.1]$, el mínimo es $1/4$ y el máximo $4/3.4\simeq1.18$. Se utiliza $r=0.2$, de modo que $2rD_{\max}\simeq0.471<1$. Las mallas son $N=10,20,40,80,160,320$, $M=N^2/2$, y se mide la solución final $t=T$.
+
+El orden experimental para dos mallas sucesivas es $p=\log_2(E_h/E_{h/2})$. El error infinito máximo sobre todos los niveles se registró adicionalmente y, en esta prueba, coincidió con el máximo en el tiempo final dentro de la precisión indicada. La tabla \ref{tab:A} y la figura \ref{fig:A} permiten comparar la predicción de \eqref{eq:err} con los resultados medidos.
+
+\input{tabla_A.tex}
+
+
+\begin{figure}[h!]\centering\includegraphics[width=.53\linewidth]{a_error.pdf}\caption{Caso A: error final en norma uno frente al tamaño de malla, con $r=0.2$. Ambos esquemas presentan una pendiente próxima a dos.}\label{fig:A}\end{figure}
+La tabla 1 del póster selecciona las primeras cinco mallas de la tabla \ref{tab:A}; su gráfica usa las seis. La reducción aproximadamente cuádruple en las dos normas al dividir $h$ por dos confirma el orden esperado a lo largo de la trayectoria parabólica. FTCS presenta menor error en este ejemplo con el mismo paso; ello no contradice la estabilidad de BTCS, pues las constantes y signos de los términos de truncamiento son diferentes. A $N=160$, BTCS utiliza dos correcciones de Newton por paso y el máximo residuo es $2.66\times10^{-16}$; incluso la cota conservadora $M\eta=1.28\times10^{-8}$ es pequeña respecto al error en norma uno. En $N=320$ el residuo máximo es $1.00\times10^{-12}$ y el error BTCS es $2.51\times10^{-7}$; el término con tolerancia fija de \eqref{eq:res} sigue siendo conservador. No se infiere que FTCS sea siempre más preciso.
+\subsection{E3: caso B, solución desconocida y autoconvergencia}
+Para evitar depender de una solución cerrada, se estudia la relajación de una temperatura inicialmente elevada en el centro del dominio:
+\[
+ f(x)=1+\tfrac12\sin^8(\pi x),\qquad g_0(t)=g_L(t)=1,\qquad T=0.1.
+\]
+Los datos son compatibles en las esquinas y las derivadas espaciales relevantes se anulan allí inicialmente. Por comparación, $1\le u\le1.5$ y $2rD_{\max}=0.6$; la CFL se cumple. Ambos métodos registran cotas globales 1 y 1.5 en $N=80$.
+
+Sea $R_h$ la restricción de la malla fina a la gruesa, tomando uno de cada dos nodos. Como las mallas espaciales y temporales están anidadas, las diferencias se evalúan en el mismo instante $T$ y las mismas posiciones. Definimos $\mathcal D_h=\norm{W_h^M-R_hW_{h/2}^{4M}}_{1,h}$ y la análoga en norma infinito. Si se dispone de una expansión asintótica de error con término principal $Ch^p$ no nulo y suficientemente regular, se espera $\mathcal D_h\sim(1-2^{-p})\norm{C}_{1,h}h^p$. La razón entre diferencias consecutivas estima entonces $p$. Sin esta hipótesis, el cociente solo es un indicador empírico: no reemplaza una solución exacta.
+
+\input{tabla_B.tex}
+
+
+\begin{figure}[h!]\centering\includegraphics[width=.53\linewidth]{b_perfiles.pdf}\caption{Caso B: perfiles BTCS con $N=80$, $M=3200$ y $r=0.2$. El exceso de temperatura disminuye a medida que el calor se transfiere hacia los extremos.}\label{fig:B}\end{figure}
+La tabla \ref{tab:B} exhibe una reducción casi cuádruple y la figura \ref{fig:B} muestra la relajación hacia 1. BTCS promedió 1.52 correcciones de Newton por paso en la malla $N=80$, con residuo máximo $9.99734\times10^{-13}$ (se conservan cifras adicionales para distinguirlo de la tolerancia $10^{-12}$). Las diferencias no son cotas certificadas del error verdadero y no permiten afirmar que un esquema es más exacto en todos los problemas. La norma infinito exhibe aquí un comportamiento similar, aunque no es la norma de la cota demostrada.
+\subsection{E4 y E5: separación temporal y estabilidad}
+Para estudiar el error temporal sin modificar la discretización espacial se toma el caso A con $N=80$ fijo y se aplica BTCS con $M=10,20,40,80,160,320,640$. En vez de comparar con la solución continua, se calcula la diferencia final entre soluciones con $k$ y $k/2$ sobre los mismos nodos. Esta prueba aproxima el orden temporal del sistema semidiscreto sin que el error espacial común domine la comparación.
+\input{tabla_tiempo.tex}
+
+
+En la tabla \ref{tab:tiempo} las razones se acercan a dos y el orden a uno; no se requiere que $r$ sea pequeño para estabilidad.
+
+Se contrasta ahora la fórmula \eqref{eq:amp}. En torno a $\bar u=1$ con fronteras iguales a 1, se introduce una perturbación $10^{-6}\phi_j$ donde $\phi_j=\sin((N-1)\pi j/N)$, $N=40$. Se mide durante 15 pasos la amplitud relativa $|\langle W^n-\mathbf 1,\phi\rangle|/(10^{-6}\langle\phi,\phi\rangle)$. La difusividad linealizada es 1. Los tiempos finales difieren porque se compara amplificación por paso. Se detiene el ensayo tras 15 pasos para mantener pequeña la perturbación. La figura \ref{fig:est} del Apéndice B muestra la amplitud medida en cada paso; la tabla siguiente permite contrastarla con la predicción lineal.
+\begin{table}[h!]\centering\caption{Amplificación lineal y amplitud relativa medida al paso 15.}\label{tab:est}\begin{tabular}{lrrr}\toprule Método&$r$&$G$ (lineal)&Amplitud medida\\\midrule FTCS&0.25&$1.54\times10^{-3}$&$5.76\times10^{-11}$\\FTCS&0.60&$-1.40$&$1.50\times10^2$\\BTCS&0.60&$0.294$&$1.25\times10^{-7}$\\\bottomrule\end{tabular}\end{table}
+
+
+La tabla \ref{tab:est} confirma crecimiento y atenuación según la predicción linealizada. En FTCS con $r=0.25$, la amplitud relativa medida es $5.76\times10^{-11}$, correspondiente a una perturbación absoluta del orden de $10^{-17}$, inferior a la resolución de los valores cercanos a uno. El cociente de amplitudes no mide allí el factor teórico. Para BTCS con $r=0.60$, la amplitud medida es $1.25\times10^{-7}$, frente a $|G|^{15}=1.08\times10^{-8}$. La atenuación se confirma, pero la tolerancia de Newton ($10^{-12}$) permite detener las correcciones cuando la perturbación absoluta es del orden de $10^{-13}$. El valor negativo de $G_E$ fuera de la CFL implica alternancia de signo además de crecimiento. La no linealidad hace que el factor no sea exacto para perturbaciones finitas; no obstante, el crecimiento observado es compatible con el régimen lineal.
+\subsection{E6: difusión degenerada}
+Se ensaya el pulso compacto $f(x)=[\max(1-16(x-1/2)^2,0)]^2$, con $g_0=g_L=0$, mediante FTCS ($N=100,200$, $r=0.2$, $T=0.01$). La CFL se cumple pues $D_{\max}=1$. Para $N=200$, los extremos finales son $0$ y $0.723$, y la integral térmica permanece en $0.267$ a tres cifras significativas. La figura \ref{fig:deg} y el Apéndice \ref{app:pulso} detallan el balance y el ensanchamiento del pulso. Se verifica preservación de cotas, no el orden clásico ni la posición de la frontera libre.
+
+\subsection{E7: error frente a coste}
+Con el caso A y $N=80$ fijo, se varía $M$ y se cuentan actualizaciones nodales por nivel y correcciones de Newton (cada una implica un sistema tridiagonal). La tabla \ref{tab:coste} compara el error frente a esas métricas de trabajo, no segundos de ejecución.
+\begin{table}[H]\centering\caption{Caso A, $N=80$: coste para error final inferior a $10^{-5}$ entre los pasos ensayados.}\label{tab:coste}
+\begin{tabular}{lrrrr}\toprule Método&$M$&$E_1$&$(N-1)M$&Sistemas\\\midrule FTCS&1600&$5.81\times10^{-6}$&126400&0\\BTCS&1600&$7.29\times10^{-6}$&126400&3200\\\bottomrule\end{tabular}\end{table}
+Para $E_1<10^{-5}$ ambos métodos requieren al menos 1600 pasos entre los ensayados; BTCS añade 3200 sistemas. La tabla \ref{tab:costecompleto} del Apéndice B presenta los demás pasos.
+\section{Discusión}
+\subsection{Contraste con teoría y literatura}
+Las tablas \ref{tab:A} y \ref{tab:B} confirman el orden dos bajo refinamiento parabólico previsto en la tabla \ref{tab:pred}; la evidencia en norma infinito es empírica, pues el teorema \ref{th:conv} se prueba en norma uno. Las desviaciones iniciales disminuyen al refinar, en consonancia con términos de orden superior. La tabla \ref{tab:tiempo} confirma el primer orden temporal de BTCS, como en Euler hacia atrás \cite[capítulo 9]{leveque}.
+
+La tabla \ref{tab:est} y la figura \ref{fig:est} corroboran \eqref{eq:amp}: FTCS amplifica el modo fuera de CFL y BTCS lo amortigua. El piso numérico de FTCS estable no contradice la predicción infinitesimal en aritmética exacta. La proyección del error sobre el modo seno cancela componentes de redondeo distintas de las que se miden en norma infinito; no debe interpretarse esa amplitud residual como error global. La prueba afín y \eqref{eq:res} distinguen error algebraico y de discretización. Para el caso A, $u_{tt}$ y $q_{xxxx}$ son positivos (Apéndice A); con $k=0.2h^2$, el término temporal de FTCS compensa parcialmente el espacial, mientras que los dos términos de BTCS tienen el mismo signo. Esta diferencia explica la ventaja de FTCS en las tablas \ref{tab:A} y \ref{tab:coste}, sin atribuirla a una superioridad general. En las mallas gruesas, las razones aún difieren de cuatro por términos de orden superior; al refinar tienden a ese valor y el residuo algebraico permanece controlado. La demostración no lineal complementa el análisis clásico de Holmes \cite[sección 3.2]{holmes}.
+
+La figura \ref{fig:B} muestra la relajación térmica. La figura \ref{fig:deg} evidencia no negatividad bajo CFL, no convergencia clásica en interfaces; esto concuerda con la teoría de regularidad de Vázquez \cite[capítulos 7 y 14]{vazquez}. El pulso degenerado es una prueba de robustez matemática, no una simulación a cero absoluto.
+\subsection{Coste, elección y limitaciones}
+La tabla \ref{tab:coste} muestra que la estabilidad incondicional no garantiza un menor coste para una precisión exigente. FTCS es competitivo cuando la CFL permite alcanzar la precisión requerida; BTCS es atractivo cuando la estabilidad obliga a reducir demasiado el paso explícito, siempre que el error temporal lo permita. La complejidad de la sección \ref{sec:metodo} explica el aumento de trabajo al refinar. En E7, los dos métodos realizan 126400 actualizaciones para alcanzar el umbral entre los pasos ensayados, pero BTCS añade 3200 resoluciones tridiagonales. Esta comparación mide trabajo algebraico y no segundos. En mallas más finas, FTCS debe multiplicar aproximadamente por cuatro los pasos cuando se duplica $N$; BTCS permite ajustar $k$ por precisión, aunque el objetivo de orden dos conjunto vuelve a sugerir $k$ proporcional a $h^2$. Por ello la decisión práctica depende tanto de las tolerancias como de la estabilidad. El recuento de sistemas se usa como indicador reproducible frente a cambios de hardware; no presupone que una corrección de Newton cueste lo mismo que un avance explícito.
+
+El alcance se restringe a una dimensión, Dirichlet, datos no negativos y una ley constitutiva idealizada. La comparación entre mallas no certifica el error verdadero (tabla \ref{tab:B}); E4 mide el error temporal sobre un operador espacial fijo (tabla \ref{tab:tiempo}). El orden clásico exige regularidad y control del residuo algebraico. En la malla más fina de E2, $M=51200$ y $M\eta=5.12\times10^{-8}$, aproximadamente una quinta parte del error BTCS: aunque la tabla \ref{tab:A} no muestra deterioro del orden, \eqref{eq:res} advierte que debe disminuirse la tolerancia al seguir refinando. El balance del pulso y el intervalo preservado verifican propiedades cualitativas distintas de la precisión de la interfaz. En E6 la no negatividad no garantiza regularidad (proposición \ref{prop:cons}, figura \ref{fig:deg}). La validación con datos de un material real y el estudio de otras fronteras quedan fuera del alcance del modelo \eqref{eq:modelo}.
+\section{Conclusiones y trabajo futuro}
+\begin{enumerate}[label=(\roman*),nosep,leftmargin=1.7em]
+\item El modelo térmico cuadrático es un PVIF parabólico con buen planteamiento débil y régimen degenerado distinguible del estrictamente positivo (teorema \ref{th:continuo}).
+\item FTCS y BTCS tienen error $O(k+h^2)$ en norma uno para soluciones suaves; FTCS exige \eqref{eq:cfl}, mientras BTCS es contractivo sin CFL (teoremas \ref{th:estE}--\ref{th:conv}).
+\item La prueba afín y las tablas \ref{tab:A}--\ref{tab:tiempo} sustentan la implementación y los órdenes observados; la tabla \ref{tab:est} contrasta la amplificación prevista.
+\item El coste debe valorarse junto con el error (tabla \ref{tab:coste}); la figura \ref{fig:deg} confirma no negatividad, no orden clásico en interfaces.
+\end{enumerate}
+\noindent\textbf{Trabajo futuro.} Comparar interfaces con soluciones de Barenblatt, adaptar el paso temporal y contrastar leyes de conductividad calibradas con datos experimentales.
+\clearpage
+\section*{Declaración de autoría y uso de herramientas}
+\ContribucionesAutores. Se emplearon MATLAB para los experimentos, LaTeX para la edición, y asistencia de inteligencia artificial para la redacción, las derivaciones y la programación. Los resultados presentados se verificaron mediante soluciones exactas, refinamientos, control del residuo y pruebas de estabilidad y conservación térmica en MATLAB.
+\begin{thebibliography}{9}
+\bibitem{hahn} D. W. Hahn y M. N. Özişik. \emph{Heat Conduction}. 3.ª ed., Wiley, 2012. Capítulo 1, pp. 1--39. \href{https://doi.org/10.1002/9781118411285}{DOI: 10.1002/9781118411285}.
+\bibitem{ozisik} M. N. Özişik, H. R. B. Orlande, M. J. Colaço y R. M. Cotta. \emph{Finite Difference Methods in Heat Transfer}. 2.ª ed., CRC Press, 2017. Capítulo 7, \emph{Nonlinear Diffusion}. ISBN 9781482243451.
+\bibitem{leveque} R. J. LeVeque. \emph{Finite Difference Methods for Ordinary and Partial Differential Equations}. SIAM, 2007. Capítulos 1, 2 y 9. \href{https://doi.org/10.1137/1.9780898717839}{DOI: 10.1137/1.9780898717839}.
+\bibitem{vazquez} J. L. Vázquez. \emph{The Porous Medium Equation: Mathematical Theory}. Oxford University Press, 2007. Capítulos 1, 2, 5, 6, 7 y 14. \href{https://doi.org/10.1093/acprof:oso/9780198569039.001.0001}{DOI: 10.1093/acprof:oso/9780198569039.001.0001}.
+\bibitem{holmes} M. H. Holmes. \emph{Introduction to Numerical Methods in Differential Equations}. Springer, 2007. Capítulo 3, sección 3.2, pp. 88--104. \href{https://doi.org/10.1007/978-0-387-68121-4}{DOI: 10.1007/978-0-387-68121-4}.
+\bibitem{driscoll} T. A. Driscoll y R. J. Braun. \emph{Fundamentals of Numerical Computation}. SIAM, 2017. Capítulo 4. \href{https://doi.org/10.1137/1.9781611975086}{DOI: 10.1137/1.9781611975086}.
+\bibitem{crandall} M. G. Crandall y L. Tartar. Some relations between nonexpansive and order preserving mappings. \emph{Proceedings of the American Mathematical Society}, 78(3):385--390, 1980. \href{https://doi.org/10.1090/S0002-9939-1980-0553381-X}{DOI: 10.1090/S0002-9939-1980-0553381-X}.
+\end{thebibliography}
+\clearpage\appendix
+\section{Demostraciones complementarias}
+\noindent\textbf{Notación auxiliar (complementa la tabla \ref{tab:notacion}).} $P,C$ son matrices de diferencias secantes; $d_j$ es la pendiente secante y $H,H_\alpha$ los mapas auxiliares de monotonía; $\alpha_\ell,d^{(\ell)}$ son el factor de amortiguamiento y la corrección de Newton. $\varepsilon$ denota la amplitud inicial de la perturbación; $p_1,p_\infty,p_t$ son órdenes en norma uno, infinito y temporal. $c$ denota la temperatura de frontera constante en el balance; $d(t)=4-6t$ en el caso A. $J_{j+1/2}$ es el flujo numérico; $\mathbf1$ es el vector de unos; $\xi,\zeta_\pm$ son puntos intermedios de Taylor. $H^1$ es el espacio de Sobolev de funciones con primera derivada débil en $L^2$; $L^p$ denota el espacio de funciones integrables a potencia $p$. Los subíndices E e I indican FTCS y BTCS; $\langle v,w\rangle=\sum_jv_jw_j$ es el producto interno euclídeo. $\Delta_j$ indica diferencia segunda sin dividir por $h^2$ en el póster. En la prueba afín $a,b,c$ son coeficientes locales, distintos de las cotas del modelo.
+\subsection{Demostración del teorema \ref{th:estI}}\label{app:btcs}
+\begin{proof}
+\emph{Existencia.} Dado el vector anterior $W$, consideremos la aplicación
+\[
+ H_\alpha(Z)=Z+\alpha\{W-Z+r[KA(Z)+B^{n+1}]\}.
+\]
+Eligiendo $0<\alpha\le(1+2rD_{\max})^{-1}$, todas sus derivadas parciales sobre la caja $[a,b]^{N-1}$ son no negativas: la diagonal es $1-\alpha-2\alpha rA'(Z_j)$ y las restantes entradas no nulas son $\alpha r A'(Z_{j\pm1})$. Como $W\ge a\mathbf1$ y las fronteras futuras son al menos $a$, se tiene $H_\alpha(a\mathbf1)\ge a\mathbf1$; análogamente, $H_\alpha(b\mathbf1)\le b\mathbf1$. La monotonía implica que $H_\alpha$ envía la caja en sí misma. Por el teorema del punto fijo de Brouwer existe un punto fijo; como $\alpha>0$, es una raíz de $F$.
+
+\emph{Unicidad y estabilidad.} Para dos soluciones $Z,Y$ correspondientes a vectores anteriores $V,W$ con idénticas fronteras, la resta de las ecuaciones da
+\[
+ C(Z-Y)=V-W,\qquad C=I-rK\operatorname{diag}(d_j),
+\]
+con pendientes secantes $d_j\ge0$ definidas como antes. Cada columna de $C$ tiene entrada diagonal $1+2rd_j$ y hasta dos entradas $-rd_j$. Por dominancia diagonal estricta por columnas, $C$ es invertible. Para cualquier vector $v$, la desigualdad triangular inversa por filas, seguida de la suma por columnas, da
+\begin{equation}\label{eq:coerc}
+ \norm{Cv}_{1,h}\ge h\sum_j\left(C_{jj}-\sum_{i\ne j}|C_{ij}|\right)|v_j|\ge\norm{v}_{1,h}.
+\end{equation}
+Aplicando \eqref{eq:coerc} a $Z-Y$ se obtiene $\norm{Z-Y}_{1,h}\le\norm{V-W}_{1,h}$. Para $V=W$ se deduce unicidad. La existencia anterior asegura que la raíz se mantiene en el intervalo físico. La misma dominancia vale para el jacobiano \eqref{eq:jac}.
+\end{proof}
+Para completar la estructura matricial, $C^T$ tiene diagonal positiva, entradas fuera de la diagonal no positivas y suma por fila al menos uno. Si $C^T v\ge0$ y un mínimo de $v$ fuera negativo, en esa fila se obtendría $(C^T v)_j\le(\sum_i C_{ij})v_j<0$, contradicción. Por tanto $(C^T)^{-1}\ge0$, y por transposición $C^{-1}\ge0$; $C$ es una M-matriz no singular. Esto establece comparación discreta también para BTCS: si $V\le W$ con iguales fronteras entonces $Z\le Y$. El argumento se extiende a fronteras ordenadas, puesto que su contribución al lado derecho de la diferencia tiene signo no negativo. La extensión monótona preserva la estructura del jacobiano fuera de la caja; la preservación de cotas se refiere a la raíz, no a todos los iterados.
+
+\subsection{Interpretación de la cota de truncamiento}
+La metodología de diferencias finitas mediante Taylor es también desarrollada en \cite{holmes}. Para el caso A, con $d=4-6t$, se tiene $u_{tt}=72(1+x)^2/d^3$ y $q_{xxxx}=12/d^2$, por lo que sobre el dominio $C_t\le144/(3.4)^3$ y $C_x\le1/(3.4)^2$. Con $k=0.2h^2$, la cota \eqref{eq:err} se convierte en $E_{1,h}\le0.1[28.8/(3.4)^3+1/(3.4)^2]h^2$. La cota es suficiente y conservadora; no se espera igualdad con el error calculado.
+\subsection{Deducción de los factores de amplificación}\label{app:fourier}
+Para el modo de Fourier de \eqref{eq:amp}, la diferencia segunda no dividida multiplica por $e^{-\mathrm i\theta}-2+e^{\mathrm i\theta}=-4\sin^2(\theta/2)$. Sustituir este multiplicador en los esquemas linealizados da los factores de \eqref{eq:amp}. Con frontera de Dirichlet homogénea para la perturbación, los modos seno $\theta=\ell\pi/N$, $1\le\ell<N$, diagonalizan $K$ y el mismo cálculo vale para ese conjunto discreto de frecuencias.
+
+\subsection{Verificación analítica del caso A}\label{app:exacta}
+Para verificar \eqref{eq:exacta}, sea $d(t)=4-6t$. Se obtiene $u_t=6(1+x)^2/d^2$, y $(A(u))_{xx}=(\tfrac12(1+x)^4/d^2)_{xx}=6(1+x)^2/d^2$.
+
+\section{Resultados adicionales}
+\subsection{Protocolo de reproducción y diagnósticos}\label{app:protocolo}
+El programa \texttt{experimentos\_exporta\_4\_figuras.m} fija los datos de frontera, los tamaños de malla y los tiempos finales, y llama a \texttt{resolver.m} para realizar los avances temporales. Para reproducir los siete ensayos se ejecuta el programa principal en MATLAB. Las salidas incluyen los errores, las diferencias entre mallas, la amplitud de la perturbación, el coste algebraico y los diagnósticos del solucionador. En las comparaciones entre mallas se utiliza el mismo tiempo final y los nodos espaciales comunes. La prueba afín permite comprobar la actualización de los vecinos y la imposición de las fronteras. En BTCS el residuo permite verificar el sistema algebraico aun cuando no se dispone de solución exacta.
+
+Los cinco CSV originales, las cuatro gráficas PDF y PNG y el registro de validación se conservan en el paquete del proyecto. El identificador numérico 1 corresponde a FTCS y el 2 a BTCS. Las figuras \ref{fig:A}, \ref{fig:B}, \ref{fig:est} y \ref{fig:deg} se insertan directamente desde los PDF de MATLAB: \texttt{a\_error.pdf}, \texttt{b\_perfiles.pdf}, \texttt{estabilidad.pdf} y \texttt{degenerada.pdf}, respectivamente. No se reconstruyen curvas a partir de imágenes ni de tablas. El esténcil de la sección 3 es un esquema explicativo de los métodos, no una gráfica de resultados.
+
+\subsection{Coste para todos los pasos ensayados}
+\input{tabla_coste.tex}
+La tabla \ref{tab:costecompleto} complementa la tabla \ref{tab:coste}: al aumentar $M$, disminuye el error en ambos métodos en las configuraciones consideradas, pero aumenta el trabajo; no representa una medición de segundos de ejecución.
+\subsection{Amplificación de la perturbación (E5)}
+\begin{figure}[H]\centering\includegraphics[width=.60\linewidth]{estabilidad.pdf}\caption{Amplitud relativa del modo de alta frecuencia durante los 15 pasos, exportada de MATLAB. FTCS fuera de CFL amplifica; BTCS amortigua. FTCS estable alcanza el piso de redondeo y BTCS se estabiliza por la tolerancia del solucionador.}\label{fig:est}\end{figure}
+La figura \ref{fig:est} complementa la tabla \ref{tab:est}: el modo crece con FTCS fuera de CFL. FTCS con $r=0.25$ alcanza el piso de redondeo. En BTCS, $1.25\times10^{-7}\simeq |G|^{13}$; con esa amplitud, el residuo inicial de Newton en el paso siguiente es del orden de $3.0\times10^{-13}$, inferior a la tolerancia. Esto explica que el método deje de reducir la oscilación antes del paso 15. La alternancia de signo se deduce del factor negativo, no de la gráfica de amplitudes absolutas.
+\subsection{Balance térmico del pulso degenerado}\label{app:pulso}
+Para E6 se emplea $M=N^2/20$. La integral de la temperatura se calcula mediante la regla trapezoidal; para $N=100$ la diferencia final respecto de la inicial en MATLAB es $1.11\times10^{-16}$ y para $N=200$ es cero a la precisión registrada. Las integrales iniciales son $0.266666624$ y $0.266666664$; los máximos finales son $0.723488$ y $0.723466$, respectivamente (cifras adicionales para examinar el refinamiento). El balance discreto y el flujo despreciable en los extremos durante este horizonte corto explican el resultado; Dirichlet cero no garantiza conservación a tiempos largos. El esténcil puede transmitir valores pequeños fuera del soporte continuo, por lo que la prueba no mide la posición exacta de una frontera libre. En la interfaz puede fallar la regularidad exigida por \eqref{eq:err}.
+\begin{figure}[H]\centering\includegraphics[width=.62\linewidth]{degenerada.pdf}\caption{Pulso no negativo con difusividad degenerada en las regiones de temperatura nula. FTCS, $N=200$, $M=2000$, $T=0.01$. El perfil se ensancha sin aparición de valores negativos.}\label{fig:deg}\end{figure}
+La figura \ref{fig:deg} muestra el descenso del máximo y el ensanchamiento del perfil; no certifica la posición de la frontera libre. La integral casi constante es compatible con el flujo despreciable en los extremos durante este ensayo.
+\clearpage
+\section{Código (núcleo de avance)}
+El código completo se entrega en la carpeta \texttt{matlab}. Se presenta el núcleo algebraico del solucionador, omitiendo la inicialización y el registro de diagnósticos.
+\begin{lstlisting}[language=Matlab]
+A = @(v) v.*abs(v)/2;
+D = @(v) v(1:end-2)-2*v(2:end-1)+v(3:end);
+K = spdiags([ones(N-1,1),-2*ones(N-1,1), ...
+             ones(N-1,1)],-1:1,N-1,N-1);
+old = u; g = frontera(n*k);
+if metodo=='E'
+    u(2:N)=old(2:N)+r*D(A(old)); u([1,end])=g;
+else
+    u([1,end])=g; convergio=false;
+    for it=1:30
+        F=u(2:N)-old(2:N)-r*D(A(u));
+        res=norm(F,inf);
+        if res<=1e-12, convergio=true; break; end
+        J=speye(N-1)-r*K*spdiags(abs(u(2:N)),0,N-1,N-1);
+        delta=-(J\F); alpha=1; aceptado=false;
+        for ls=1:40
+            z=u; z(2:N)=u(2:N)+alpha*delta;
+            if norm(z(2:N)-old(2:N)-r*D(A(z)),inf)<res
+                aceptado=true; break
+            end
+            alpha=alpha/2;
+        end
+        assert(aceptado,'Newton: residuo no reducido');
+        u=z;
+    end
+    assert(convergio,'Newton: maximo de iteraciones');
+end
+\end{lstlisting}
+\end{document}

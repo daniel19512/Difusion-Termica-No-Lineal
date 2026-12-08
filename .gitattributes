@@ -1,0 +1,4 @@
+# Conservar los bytes de las exportaciones en cualquier plataforma.
+*.pdf -text
+*.png -text
+/matlab/resultados_matlab/*.csv -text
