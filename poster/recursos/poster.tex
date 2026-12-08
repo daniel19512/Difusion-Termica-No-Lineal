@@ -173,7 +173,7 @@
 %% =====================================================================
 %% Use \\ para partir el título en dos líneas; el \parbox es necesario.
 \input{datos.tex}
-\title{\parbox{50cm}{\centering Difusión térmica no lineal:\\ diferencias finitas de orden dos}}
+\title{\parbox{50cm}{\centering Difusión térmica no lineal: estabilidad\\ y convergencia mediante diferencias finitas}}
 \author{\Autores}
 \institute{\Programa, Universidad Nacional de Colombia, \Sede\\[.2em] Análisis Numérico --- Capstone Project\quad$\cdot$\quad \Profesor\quad$\cdot$\quad \Periodo}
 \begin{document}
@@ -184,7 +184,7 @@
 \block{1. Problema y objetivo}{
 \textbf{Motivación.} Estudiamos cómo se distribuye el calor en una barra cuya conductividad depende de la temperatura [1]. Esto hace que la ecuación sea no lineal y dificulta obtener soluciones exactas.
 
-Sea $u$ la temperatura adimensional (sin unidades), $x$ la posición, $t$ el tiempo y $T$ el tiempo final. La barra tiene longitud normalizada 1; $f$ es la temperatura inicial, $g_0,g_L$ las temperaturas de los extremos y $A(u)=u^2/2$.
+Sea $u$ la temperatura adimensional (sin unidades), $x$ la posición, $t$ el tiempo y $T$ el tiempo final. La longitud normalizada de la barra es $L=1$. La temperatura inicial es $f$, las de los extremos son $g_0,g_L$ y $A(u)=u^2/2$.
 \begin{equation}\label{p:modelo}
 \begin{cases} u_t=(A(u))_{xx},&0<x<1,\\
  u(0,t)=g_0(t),\quad u(1,t)=g_L(t),&0<t\le T,\\
@@ -220,7 +220,7 @@ FTCS (explícito: tiempo adelantado, espacio centrado) calcula el siguiente nive
 \foreach \j in {2,3,4}{\fill (\j,1) circle(8pt);\draw[->,line width=2.5pt] (\j,1.12)--(3,1.88);}\draw[fill=white,line width=2.5pt] (3,2) circle(8pt);
 \else
 \fill (3,1) circle(8pt);\draw[->,line width=2.5pt] (3,1.12)--(3,1.88);\foreach \j in {2,3,4}{\draw[fill=white,line width=2.5pt] (\j,2) circle(8pt);}\draw[<->,line width=2.5pt] (2.12,2)--(2.88,2);\draw[<->,line width=2.5pt] (3.12,2)--(3.88,2);\fi
-\node[above] at (3,3.15){\textbf{\lab}};\node[left] at (0,0){$t_0$};\node[left] at (0,1){$t_n$};\node[left] at (0,2){$t_{n+1}$};\node[below] at (0,0){$x_0$};\node[below] at (2,0){$x_{j-1}$};\node[below] at (3,0){$x_j$};\node[below] at (4,0){$x_{j+1}$};\node[below] at (6,0){$x_N$};
+\node[above] at (3,3.15){\textbf{\lab}};\node[left=5pt] at (0,0){$t_0$};\node[left=5pt] at (0,1){$t_n$};\node[left=5pt] at (0,2){$t_{n+1}$};\node[below=5pt] at (0,0){$x_0$};\node[below=5pt] at (2,0){$x_{j-1}$};\node[below=5pt] at (3,0){$x_j$};\node[below=5pt] at (4,0){$x_{j+1}$};\node[below=5pt] at (6,0){$x_N$};
 \end{scope}}
 \end{tikzpicture}\\[.2em]
 \begin{tikzpicture}[every node/.style={font=\normalsize},x=1cm,y=1cm]
@@ -246,7 +246,7 @@ FTCS (explícito: tiempo adelantado, espacio centrado) calcula el siguiente nive
 \end{algorithmic}
 \end{tcolorbox}
 
-\textbf{Predicciones (informe, sec. 4).}\par\smallskip\textbf{Consistencia.} Para soluciones suaves, error de truncamiento $\Order(k+h^2)$ por unidad de tiempo.\par\smallskip\textbf{Estabilidad.} Con las mismas fronteras y $0\le D(u)\le D_{\max}$, FTCS no amplifica diferencias en norma uno discreta si cumple la condición CFL (límite del paso temporal):
+\textbf{Predicciones (informe, sec. 4).}\par\smallskip\textbf{Consistencia.} Para soluciones suaves, ambos esquemas son de primer orden temporal y segundo espacial. El error de truncamiento por unidad de tiempo es $\Order(k+h^2)$.\par\smallskip\textbf{Estabilidad.} Con las mismas fronteras y $0\le D(u)\le D_{\max}$, FTCS no amplifica diferencias en norma uno discreta si cumple la condición CFL (límite del paso temporal):
 \begin{equation}\label{p:cfl}2rD_{\max}\le1.\end{equation}
 BTCS mantiene esa estabilidad sin (\ref{p:cfl}). Ambos conservan cotas bajo estas condiciones.\par\smallskip\textbf{Convergencia.} Con las condiciones anteriores, soluciones suaves y datos exactos, $e^n$ es el error nodal, $C$ independiente de la malla y $\norm{v}_{1,h}=h\sum_{j=1}^{N-1}|v_j|$:
 \begin{equation}\label{p:conv}\max_n\norm{e^n}_{1,h}\le CT(k+h^2).\end{equation}

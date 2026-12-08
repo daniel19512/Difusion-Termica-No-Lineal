@@ -145,7 +145,7 @@
 
 %% Código fuente (solo en apéndices)
 \lstset{basicstyle=\ttfamily\small, columns=fullflexible, frame=single,
-        breaklines=true, numbers=left, numberstyle=\tiny, xleftmargin=2em,
+        breaklines=true, showstringspaces=false, numbers=left, numberstyle=\tiny, xleftmargin=2em,
         keywordstyle=\bfseries, commentstyle=\itshape\color{gray}}
 
 %% Notación
@@ -273,7 +273,7 @@ En el intervalo no negativo $[a,b]$, $D_{\max}=b$. Aunque los experimentos se ce
 \subsection{Buen planteamiento y regularidad}
 La compatibilidad básica de los datos exige $f(0)=g_0(0)$ y $f(L)=g_L(0)$. Para regularidad clásica hasta las esquinas se requieren además las compatibilidades de orden superior correspondientes, por ejemplo $g'_0(0)=(A(f))_{xx}(0)$ y su análoga en $L$. Para la ley cuadrática, se aplica la teoría del problema de Dirichlet no lineal de Vázquez \cite[sección 5.7, teoremas 5.13 y 5.14]{vazquez}.
 \begin{teorema}[Buen planteamiento continuo: caso cuadrático]\label{th:continuo}
-Sean $f$ no negativa y acotada y $g_0,g_L$ no negativas, de clase $C^2([0,T])$. Con $A(s)=s|s|/2$, el problema \eqref{eq:modelo} admite una única solución débil de energía, con $A(u)\in L^2(0,T;H^1(0,L))$. La solución satisface comparación y permanece entre las cotas de los datos. Para fronteras fijas, la dependencia respecto del dato inicial es contractiva en $L^1$ (\cite[capítulo 5, problema 5.9(ii), ecuación (5.95)]{vazquez}).
+Sean $f$ no negativa y acotada y $g_0,g_L$ no negativas, de clase $C^2([0,T])$. Con $A(s)=s|s|/2$, el problema \eqref{eq:modelo} admite una única solución débil de energía, con $A(u)\in L^2(0,T;H^1(0,L))$. La solución satisface comparación y permanece entre las cotas de los datos. Para fronteras comunes, incluso si dependen del tiempo, la dependencia respecto del dato inicial es contractiva en $L^1$ (\cite[capítulo 5, problema 5.9(ii), ecuación (5.95)]{vazquez}).
 \end{teorema}
 En la referencia, el dato de frontera se prescribe para $A(u)$: su levantamiento lineal en $x$ tiene derivadas temporales hasta orden dos acotadas; el dato inicial acotado satisface la condición de integrabilidad de la energía y el término fuente es cero. La contractividad con fronteras comunes se fundamenta en la desigualdad de Kato: para $z=u-v$ y $q=A(u)-A(v)$, $\partial_t|z|\le\partial_{xx}|q|$ en distribuciones. La monotonía estricta de $A$ hace coincidir los signos de $z$ y $q$. En el régimen suave, al integrar en el espacio, el término de frontera de $|q|$ no aumenta la integral de $|z|$ porque $q$ se anula en las fronteras. Para soluciones de energía, la estimación se obtiene pasando al límite en las aproximaciones del teorema 5.14, como plantea la ecuación (5.95) de la referencia. No se afirma contractividad respecto de fronteras distintas. Si $a>0$ y los datos son suaves y compatibles, el régimen es uniformemente parabólico; el orden del método requiere además las derivadas acotadas de la proposición \ref{prop:cons}. El caso degenerado puede presentar interfaces de regularidad reducida y propagación finita \cite[capítulo 14]{vazquez}, en contraste con la propagación instantánea del calor lineal en la recta. La existencia débil no garantiza la regularidad clásica requerida para la cota numérica.
 \subsection{Balance, disipación y métricas}
@@ -307,7 +307,7 @@ $p,E_{1,h},E_{\infty,h},R_h,\mathcal D_h,\mathcal D_k$ & Orden, errores finales,
 \bottomrule\end{tabular}\end{table}
 
 
-En el caso A se verifica la solución exacta por sustitución (sección 6.2), lo que permite evaluar $E_{1,h}=\norm{e^M}_{1,h}$ y $E_{\infty,h}=\norm{e^M}_\infty$. En B se comparan mallas anidadas en los mismos nodos y tiempo, sin identificarlas con el error verdadero. Todos los ensayos son adimensionales con $L=1$.
+En el caso A se verifica la solución exacta por sustitución (sección 6.2 y Apéndice~\ref{app:exacta}), lo que permite evaluar $E_{1,h}=\norm{e^M}_{1,h}$ y $E_{\infty,h}=\norm{e^M}_\infty$. En B se comparan mallas anidadas en los mismos nodos y tiempo, sin identificarlas con el error verdadero. Todos los ensayos son adimensionales con $L=1$.
 \section{Método numérico}\label{sec:metodo}
 \subsection{Discretización del dominio y de la ecuación}
 Se divide $[0,L]$ en $N$ subintervalos uniformes y $[0,T]$ en $M$ intervalos temporales. Se definen $x_j=jh$, $j=0,\ldots,N$, y $t_n=nk$, $n=0,\ldots,M$, siguiendo la construcción de diferencias finitas de \cite[sección 3.2]{holmes} (aquí $N$ denota subintervalos). Se pretende aproximar $u$ en cada par $(x_j,t_n)$. Para una función $q$ suficientemente regular, los desarrollos de Taylor a ambos lados de $x_j$ producen
@@ -319,14 +319,14 @@ Al sumar las expansiones, despejar y dividir entre $h^2$, resulta la aproximaci�
  \delta_h^2 q_j=\frac{q_{j-1}-2q_j+q_{j+1}}{h^2}=q_{xx}(x_j)+O(h^2).
 \]
 En el tiempo, la expansión $u(x_j,t_n+k)=u(x_j,t_n)+ku_t(x_j,t_n)+O(k^2)$ da $(U_j^{n+1}-U_j^n)/k=u_t(x_j,t_n)+O(k)$; al expandir hacia atrás desde $t_{n+1}$ se obtiene la misma diferencia con derivada en ese nivel y error $O(k)$. Se usan así diferencias hacia adelante o hacia atrás, ambas de primer orden \cite[capítulo 9]{leveque}. Se obtienen los siguientes métodos.
-\begin{definicion}[FTCS: esquema explícito]\label{def:ftcs}
+\begin{definicion}[FTCS: esquema explícito]
 Para $j=1,\ldots,N-1$, $n=0,\ldots,M-1$,
 \begin{equation}\label{eq:ftcs}
  w_j^{n+1}=w_j^n+r\{A(w_{j-1}^n)-2A(w_j^n)+A(w_{j+1}^n)\}.
 \end{equation}
 \end{definicion}
 La ecuación se evalúa en $t_n$ y todos los valores del lado derecho ya se conocen. No se requiere resolver ningún sistema. La actualización debe ser simultánea, sin sobreescribir un vecino antes de utilizarlo.
-\begin{definicion}[BTCS: esquema implícito]\label{def:btcs}
+\begin{definicion}[BTCS: esquema implícito]
 La ecuación se evalúa en $t_{n+1}$ y la incógnita satisface
 \begin{equation}\label{eq:btcs}
  w_j^{n+1}=w_j^n+r\{A(w_{j-1}^{n+1})-2A(w_j^{n+1})+A(w_{j+1}^{n+1})\}.
@@ -338,9 +338,9 @@ En ambos esquemas se fija $w_j^0=f(x_j)$ y $w_0^n=g_0(t_n)$, $w_N^n=g_L(t_n)$ pa
 \begin{tikzpicture}[scale=1.05]
 \foreach \s/\lab in {0/FTCS,5/BTCS}{
 \begin{scope}[xshift=\s cm]
-\foreach \i in {0,1,2}{\draw[gray!50] (\i,0)--(\i,1.15);\node[below] at (\i,0){\scriptsize $x_{\ifnum\i=0 j-1\else\ifnum\i=1 j\else j+1\fi\fi}$};}
+\foreach \i in {0,1,2}{\draw[gray!50] (\i,0)--(\i,1.15);\node[below=5pt] at (\i,0){\scriptsize $x_{\ifnum\i=0 j-1\else\ifnum\i=1 j\else j+1\fi\fi}$};}
 \draw[gray!50] (0,0)--(2,0) (0,1.15)--(2,1.15);
-\node[left] at (0,0){\scriptsize $t_n$};\node[left] at (0,1.15){\scriptsize $t_{n+1}$};
+\node[left=5pt] at (0,0){\scriptsize $t_n$};\node[left=5pt] at (0,1.15){\scriptsize $t_{n+1}$};
 \ifnum\s=0 \foreach \i in {0,1,2}{\fill (\i,0) circle(2.8pt);\draw[->,thick] (\i,.07)--(1,1.05);}\draw[fill=white,thick] (1,1.15) circle(3pt);
 \else \fill (1,0) circle(2.8pt);\draw[->,thick] (1,.08)--(1,1.05);\foreach \i in {0,1,2}{\draw[fill=white,thick] (\i,1.15) circle(3pt);}\draw[<->,thick] (.12,1.15)--(.88,1.15);\draw[<->,thick] (1.12,1.15)--(1.88,1.15);\fi
 \node at (1,1.65){\bfseries \lab};\end{scope}}
@@ -362,7 +362,7 @@ Las entradas diagonales son $1+2rA'(Z_j)$, las subdiagonales de la fila $j$ son 
  J_F(Z^{(\ell)})\,d^{(\ell)}=-F(Z^{(\ell)}),\qquad
  Z^{(\ell+1)}=Z^{(\ell)}+\alpha_\ell d^{(\ell)}.
 \]
-El parámetro $\alpha_\ell$ comienza en 1 y se divide por dos si no reduce el residuo. Cerca de una raíz positiva y con jacobiano Lipschitz e invertible, Newton con paso completo tiene convergencia cuadrática local; el amortiguamiento es una medida práctica, no una prueba de convergencia global de Newton \cite[capítulo 4]{driscoll}. El buen planteamiento del sistema y el éxito del solucionador iterativo son propiedades distintas.
+El parámetro $\alpha_\ell$ comienza en 1 y se divide por dos si no reduce el residuo. Si el jacobiano es Lipschitz en un entorno de la raíz e invertible en ella, Newton con paso completo converge cuadráticamente desde un punto inicial suficientemente cercano \cite[sección 15.5, teorema 15.37]{salgado}. La implementación vectorial sigue la formulación de Driscoll y Braun \cite[sección 4.5]{driscoll}. El amortiguamiento ayuda a reducir el residuo en la práctica, pero por sí solo no garantiza la convergencia global.
 
 El flujo numérico entre dos nodos se define como $J_{j+1/2}=-[A(w_{j+1})-A(w_j)]/h$. Los esquemas tienen la forma de un balance $w_j^{n+1}-w_j^n=-k(J_{j+1/2}-J_{j-1/2})/h$, evaluando el flujo en el nivel temporal correspondiente. Al sumar sobre los nodos interiores se telescopa:
 \[
@@ -417,7 +417,7 @@ Al restar y utilizar la EDP, $u_t-q_{xx}=0$, solo permanecen los dos restos. Par
 Si existen derivadas adicionales, los términos principales son $\tau_E=\tfrac{k}{2}u_{tt}-\tfrac{h^2}{12}q_{xxxx}+o(k+h^2)$ y $\tau_I=-\tfrac{k}{2}u_{tt}-\tfrac{h^2}{12}q_{xxxx}+o(k+h^2)$, evaluados en sus tiempos respectivos. Así, aun siendo del mismo orden, los métodos pueden tener constantes distintas o cancelaciones entre errores. El defecto de un paso sin normalizar es $k\tau$, no $\tau$. La condición de regularidad concierne a la composición $A(u)$, no solamente a $u$.
 
 \subsection{Estabilidad y principio de comparación: FTCS}
-Definimos $S_E$ como la aplicación de avance con fronteras fijas en cada paso. El valor actualizado en un nodo es la función
+Definimos $S_E$ como la aplicación de avance con valores de frontera prescritos para cada paso. El valor actualizado en un nodo es la función
 \[
  H(v_-,v,v_+)=v+r\{A(v_-)-2A(v)+A(v_+)\}.
 \]
@@ -510,7 +510,7 @@ Desde la raíz del proyecto se ejecuta \texttt{run('matlab/experimentos.m')} en 
 
 En la verificación afín y en el caso A se compara la solución numérica con la expresión exacta. En el caso B se comparan los valores en nodos comunes de mallas sucesivamente más finas; las diferencias permiten estimar el orden sin conocer el error verdadero. Para estudiar la estabilidad se introduce una oscilación pequeña y se mide su amplitud después de 15 pasos. En el ensayo del pulso se registran los extremos de temperatura y la integral térmica, y en el estudio de coste se cuentan las actualizaciones nodales y los sistemas lineales resueltos.
 
-El archivo \texttt{validacion\_final.txt} contiene el registro de MATLAB de la prueba afín, los extremos y el residuo de Newton del caso B, y las integrales del pulso. Las tablas se obtienen de los cinco CSV de MATLAB; los valores se redondean únicamente para su presentación. Las cuatro gráficas experimentales son los PDF vectoriales exportados directamente por MATLAB, sin redibujar ni modificar sus curvas. El Apéndice \ref{app:protocolo} identifica los archivos de origen y el Apéndice C presenta el código esencial. Repositorio: \expandafter\url\expandafter{\RepoURL}.
+La ejecución guarda en \texttt{diagnosticos.txt} la versión de MATLAB, el error y el residuo de la prueba afín, los extremos y las correcciones de Newton del caso B junto con su residuo, y las integrales y los extremos del pulso. Las tablas se obtienen de los cinco CSV de MATLAB; los valores se redondean únicamente para su presentación. Las cuatro gráficas son los PDF vectoriales exportados directamente por MATLAB. El Apéndice \ref{app:protocolo} identifica los archivos de origen y el Apéndice C presenta el código esencial. Repositorio: \expandafter\url\expandafter{\RepoURL}.
 
 \subsection{E1: verificación con una solución afín}
 Para construir una prueba elemental, se propone $u(x,t)=b+ax+ct$. Al sustituir en \eqref{eq:pm} se obtiene $c=a^2$. Se eligen $a=1/2$, $b=1$, de modo que $u=1+x/2+t/4$, con datos compatibles $f(x)=1+x/2$, $g_0(t)=1+t/4$ y $g_L(t)=3/2+t/4$. La diferencia segunda centrada de $A(u)$ y la diferencia temporal son exactas porque $A(u)$ es cuadrática en $x$ y $u$ es afín en $t$. Así, ambos esquemas reproducen la solución en aritmética exacta. Con $N=20$, $M=400$, $T=0.1$ y $r=0.1$, los errores máximos espacio-temporales registrados fueron $6.22\times10^{-15}$ y $1.11\times10^{-14}$ para FTCS y BTCS, respectivamente. Los residuos máximos son cero para FTCS (no hay sistema algebraico) y $2.00\times10^{-16}$ para BTCS. Esta prueba verifica la actualización y las fronteras, pero no permite estimar el orden de convergencia porque el defecto de truncamiento se anula. El caso A, en cambio, presenta error de discretización no nulo.
@@ -533,7 +533,7 @@ Se considera $T=0.1$, $L=1$, $A(u)=u^2/2$ y la solución exacta no estacionaria
 \begin{equation}\label{eq:exacta}
  u(x,t)=\frac{(1+x)^2}{4-6t}.
 \end{equation}
-La sustitución directa verifica \eqref{eq:exacta} (Apéndice \ref{app:exacta}). Los datos son $f(x)=(1+x)^2/4$, $g_0(t)=1/d(t)$ y $g_L(t)=4/d(t)$; son compatibles y suaves para $T<2/3$. En $[0,1]\times[0,0.1]$, el mínimo es $1/4$ y el máximo $4/3.4\simeq1.18$. Se utiliza $r=0.2$, de modo que $2rD_{\max}\simeq0.471<1$. Las mallas son $N=10,20,40,80,160,320$, $M=N^2/2$, y se mide la solución final $t=T$.
+La sustitución directa verifica \eqref{eq:exacta} (Apéndice \ref{app:exacta}). Sea $d(t)=4-6t$. Los datos son $f(x)=(1+x)^2/4$, $g_0(t)=1/d(t)$ y $g_L(t)=4/d(t)$, compatibles y suaves para $T<2/3$. En $[0,1]\times[0,0.1]$, el mínimo es $1/4$ y el máximo $4/3.4\simeq1.18$. Se utiliza $r=0.2$, de modo que $2rD_{\max}\simeq0.471<1$. Las mallas son $N=10,20,40,80,160,320$, $M=N^2/2$, y se mide la solución final $t=T$.
 
 El orden experimental para dos mallas sucesivas es $p=\log_2(E_h/E_{h/2})$. El error infinito máximo sobre todos los niveles se registró adicionalmente y, en esta prueba, coincidió con el máximo en el tiempo final dentro de la precisión indicada. La tabla \ref{tab:A} y la figura \ref{fig:A} permiten comparar la predicción de \eqref{eq:err} con los resultados medidos.
 
@@ -541,7 +541,7 @@ El orden experimental para dos mallas sucesivas es $p=\log_2(E_h/E_{h/2})$. El e
 
 
 \begin{figure}[h!]\centering\includegraphics[width=.53\linewidth]{a_error.pdf}\caption{Caso A: error final en norma uno frente al tamaño de malla, con $r=0.2$. Ambos esquemas presentan una pendiente próxima a dos.}\label{fig:A}\end{figure}
-La tabla 1 del póster selecciona las primeras cinco mallas de la tabla \ref{tab:A}; su gráfica usa las seis. La reducción aproximadamente cuádruple en las dos normas al dividir $h$ por dos confirma el orden esperado a lo largo de la trayectoria parabólica. FTCS presenta menor error en este ejemplo con el mismo paso; ello no contradice la estabilidad de BTCS, pues las constantes y signos de los términos de truncamiento son diferentes. A $N=160$, BTCS utiliza dos correcciones de Newton por paso y el máximo residuo es $2.66\times10^{-16}$; incluso la cota conservadora $M\eta=1.28\times10^{-8}$ es pequeña respecto al error en norma uno. En $N=320$ el residuo máximo es $1.00\times10^{-12}$ y el error BTCS es $2.51\times10^{-7}$; el término con tolerancia fija de \eqref{eq:res} sigue siendo conservador. No se infiere que FTCS sea siempre más preciso.
+La tabla 1 del póster selecciona las primeras cinco mallas de la tabla \ref{tab:A}; su gráfica usa las seis. Al dividir $h$ por dos con $k=0.2h^2$, el error se reduce a cerca de un cuarto en ambas normas, como predice el orden dos conjunto. FTCS presenta menor error en este ejemplo con el mismo paso; ello no contradice la estabilidad de BTCS, pues las constantes y signos de los términos de truncamiento son diferentes. A $N=160$, BTCS utiliza dos correcciones de Newton por paso y el máximo residuo es $2.66\times10^{-16}$; incluso la cota conservadora $M\eta=1.28\times10^{-8}$ es pequeña respecto al error en norma uno. En $N=320$ el residuo máximo es $9.99978\times10^{-13}$, inferior a la tolerancia $10^{-12}$, y el error BTCS es $2.51\times10^{-7}$. El término con tolerancia fija de \eqref{eq:res} sigue siendo conservador. No se infiere que FTCS sea siempre más preciso.
 \subsection{E3: caso B, solución desconocida y autoconvergencia}
 Para evitar depender de una solución cerrada, se estudia la relajación de una temperatura inicialmente elevada en el centro del dominio:
 \[
@@ -578,13 +578,13 @@ Con el caso A y $N=80$ fijo, se varía $M$ y se cuentan actualizaciones nodales 
 Para $E_1<10^{-5}$ ambos métodos requieren al menos 1600 pasos entre los ensayados; BTCS añade 3200 sistemas. La tabla \ref{tab:costecompleto} del Apéndice B presenta los demás pasos.
 \section{Discusión}
 \subsection{Contraste con teoría y literatura}
-Las tablas \ref{tab:A} y \ref{tab:B} confirman el orden dos bajo refinamiento parabólico previsto en la tabla \ref{tab:pred}; la evidencia en norma infinito es empírica, pues el teorema \ref{th:conv} se prueba en norma uno. Las desviaciones iniciales disminuyen al refinar, en consonancia con términos de orden superior. La tabla \ref{tab:tiempo} confirma el primer orden temporal de BTCS, como en Euler hacia atrás \cite[capítulo 9]{leveque}.
+Las tablas \ref{tab:A} y \ref{tab:B} confirman el orden dos observado con $k=0.2h^2$, previsto en la tabla \ref{tab:pred}; la evidencia en norma infinito es empírica, pues el teorema \ref{th:conv} se prueba en norma uno. Las desviaciones iniciales disminuyen al refinar, en consonancia con términos de orden superior. La tabla \ref{tab:tiempo} confirma el primer orden temporal de BTCS, como en Euler hacia atrás \cite[capítulo 9]{leveque}.
 
-La tabla \ref{tab:est} y la figura \ref{fig:est} corroboran \eqref{eq:amp}: FTCS amplifica el modo fuera de CFL y BTCS lo amortigua. El piso numérico de FTCS estable no contradice la predicción infinitesimal en aritmética exacta. La proyección del error sobre el modo seno cancela componentes de redondeo distintas de las que se miden en norma infinito; no debe interpretarse esa amplitud residual como error global. La prueba afín y \eqref{eq:res} distinguen error algebraico y de discretización. Para el caso A, $u_{tt}$ y $q_{xxxx}$ son positivos (Apéndice A); con $k=0.2h^2$, el término temporal de FTCS compensa parcialmente el espacial, mientras que los dos términos de BTCS tienen el mismo signo. Esta diferencia explica la ventaja de FTCS en las tablas \ref{tab:A} y \ref{tab:coste}, sin atribuirla a una superioridad general. En las mallas gruesas, las razones aún difieren de cuatro por términos de orden superior; al refinar tienden a ese valor y el residuo algebraico permanece controlado. La demostración no lineal complementa el análisis clásico de Holmes \cite[sección 3.2]{holmes}.
+La figura \ref{fig:est} muestra la amplitud a lo largo de los 15 pasos y la tabla \ref{tab:est} recoge los valores finales para contrastar \eqref{eq:amp}. Para FTCS estable, la amplitud residual mide la proyección del redondeo sobre el modo seno. En el caso A, $u_{tt}$ y $q_{xxxx}$ son positivos (Apéndice A). Con $k=0.2h^2$, el término temporal de FTCS compensa parcialmente el espacial, mientras que en BTCS ambos tienen el mismo signo. Esto explica el menor error de FTCS en las tablas \ref{tab:A} y \ref{tab:coste} para este caso. La demostración no lineal complementa el análisis clásico de Holmes \cite[sección 3.2]{holmes}.
 
 La figura \ref{fig:B} muestra la relajación térmica. La figura \ref{fig:deg} evidencia no negatividad bajo CFL, no convergencia clásica en interfaces; esto concuerda con la teoría de regularidad de Vázquez \cite[capítulos 7 y 14]{vazquez}. El pulso degenerado es una prueba de robustez matemática, no una simulación a cero absoluto.
 \subsection{Coste, elección y limitaciones}
-La tabla \ref{tab:coste} muestra que la estabilidad incondicional no garantiza un menor coste para una precisión exigente. FTCS es competitivo cuando la CFL permite alcanzar la precisión requerida; BTCS es atractivo cuando la estabilidad obliga a reducir demasiado el paso explícito, siempre que el error temporal lo permita. La complejidad de la sección \ref{sec:metodo} explica el aumento de trabajo al refinar. En E7, los dos métodos realizan 126400 actualizaciones para alcanzar el umbral entre los pasos ensayados, pero BTCS añade 3200 resoluciones tridiagonales. Esta comparación mide trabajo algebraico y no segundos. En mallas más finas, FTCS debe multiplicar aproximadamente por cuatro los pasos cuando se duplica $N$; BTCS permite ajustar $k$ por precisión, aunque el objetivo de orden dos conjunto vuelve a sugerir $k$ proporcional a $h^2$. Por ello la decisión práctica depende tanto de las tolerancias como de la estabilidad. El recuento de sistemas se usa como indicador reproducible frente a cambios de hardware; no presupone que una corrección de Newton cueste lo mismo que un avance explícito.
+FTCS es competitivo cuando la CFL permite alcanzar la precisión requerida. BTCS admite pasos mayores cuando la precisión temporal lo permite. En E7, ambos métodos alcanzan el umbral con 126400 actualizaciones y BTCS añade 3200 resoluciones tridiagonales (tabla \ref{tab:coste}). Estos recuentos miden trabajo algebraico independientemente del equipo. Al duplicar $N$, la CFL de FTCS reduce el paso admisible a un cuarto. En BTCS, el criterio de precisión puede llevar también a elegir $k$ proporcional a $h^2$ para observar orden dos conjunto.
 
 El alcance se restringe a una dimensión, Dirichlet, datos no negativos y una ley constitutiva idealizada. La comparación entre mallas no certifica el error verdadero (tabla \ref{tab:B}); E4 mide el error temporal sobre un operador espacial fijo (tabla \ref{tab:tiempo}). El orden clásico exige regularidad y control del residuo algebraico. En la malla más fina de E2, $M=51200$ y $M\eta=5.12\times10^{-8}$, aproximadamente una quinta parte del error BTCS: aunque la tabla \ref{tab:A} no muestra deterioro del orden, \eqref{eq:res} advierte que debe disminuirse la tolerancia al seguir refinando. El balance del pulso y el intervalo preservado verifican propiedades cualitativas distintas de la precisión de la interfaz. En E6 la no negatividad no garantiza regularidad (proposición \ref{prop:cons}, figura \ref{fig:deg}). La validación con datos de un material real y el estudio de otras fronteras quedan fuera del alcance del modelo \eqref{eq:modelo}.
 \section{Conclusiones y trabajo futuro}
@@ -606,6 +606,8 @@ El alcance se restringe a una dimensión, Dirichlet, datos no negativos y una le
 \bibitem{holmes} M. H. Holmes. \emph{Introduction to Numerical Methods in Differential Equations}. Springer, 2007. Capítulo 3, sección 3.2, pp. 88--104. \href{https://doi.org/10.1007/978-0-387-68121-4}{DOI: 10.1007/978-0-387-68121-4}.
 \bibitem{driscoll} T. A. Driscoll y R. J. Braun. \emph{Fundamentals of Numerical Computation}. SIAM, 2017. Capítulo 4. \href{https://doi.org/10.1137/1.9781611975086}{DOI: 10.1137/1.9781611975086}.
 \bibitem{crandall} M. G. Crandall y L. Tartar. Some relations between nonexpansive and order preserving mappings. \emph{Proceedings of the American Mathematical Society}, 78(3):385--390, 1980. \href{https://doi.org/10.1090/S0002-9939-1980-0553381-X}{DOI: 10.1090/S0002-9939-1980-0553381-X}.
+\bibitem{salgado} A. J. Salgado y S. M. Wise. \emph{Classical Numerical Analysis: A Comprehensive Course}. Cambridge University Press, 2023. Sección 15.5, pp. 440--443. \href{https://doi.org/10.1017/9781108942607}{DOI: 10.1017/9781108942607}.
+\bibitem{burger} R. Bürger. \emph{Análisis Numérico III: Apuntes}. Universidad de Concepción, primer semestre de 2022. Sección 3.2, pp. 56--57.
 \end{thebibliography}
 \clearpage\appendix
 \section{Demostraciones complementarias}
@@ -628,7 +630,7 @@ con pendientes secantes $d_j\ge0$ definidas como antes. Cada columna de $C$ tien
 \end{equation}
 Aplicando \eqref{eq:coerc} a $Z-Y$ se obtiene $\norm{Z-Y}_{1,h}\le\norm{V-W}_{1,h}$. Para $V=W$ se deduce unicidad. La existencia anterior asegura que la raíz se mantiene en el intervalo físico. La misma dominancia vale para el jacobiano \eqref{eq:jac}.
 \end{proof}
-Para completar la estructura matricial, $C^T$ tiene diagonal positiva, entradas fuera de la diagonal no positivas y suma por fila al menos uno. Si $C^T v\ge0$ y un mínimo de $v$ fuera negativo, en esa fila se obtendría $(C^T v)_j\le(\sum_i C_{ij})v_j<0$, contradicción. Por tanto $(C^T)^{-1}\ge0$, y por transposición $C^{-1}\ge0$; $C$ es una M-matriz no singular. Esto establece comparación discreta también para BTCS: si $V\le W$ con iguales fronteras entonces $Z\le Y$. El argumento se extiende a fronteras ordenadas, puesto que su contribución al lado derecho de la diferencia tiene signo no negativo. La extensión monótona preserva la estructura del jacobiano fuera de la caja; la preservación de cotas se refiere a la raíz, no a todos los iterados.
+Para completar la estructura matricial, $C^T$ tiene diagonal positiva, entradas fuera de la diagonal no positivas y suma por fila al menos uno. Si $C^T v\ge0$ y un mínimo de $v$ fuera negativo, en esa fila se obtendría $(C^T v)_j\le(\sum_i C_{ij})v_j<0$, contradicción. Por tanto $(C^T)^{-1}\ge0$, y por transposición $C^{-1}\ge0$; $C$ es una M-matriz no singular \cite[sección 3.2, definición 3.1 y teorema 3.3]{burger}. Esto establece comparación discreta también para BTCS: si $V\le W$ con iguales fronteras entonces $Z\le Y$. El argumento se extiende a fronteras ordenadas, puesto que su contribución al lado derecho de la diferencia tiene signo no negativo. La extensión monótona preserva la estructura del jacobiano fuera de la caja; la preservación de cotas se refiere a la raíz, no a todos los iterados.
 
 \subsection{Interpretación de la cota de truncamiento}
 La metodología de diferencias finitas mediante Taylor es también desarrollada en \cite{holmes}. Para el caso A, con $d=4-6t$, se tiene $u_{tt}=72(1+x)^2/d^3$ y $q_{xxxx}=12/d^2$, por lo que sobre el dominio $C_t\le144/(3.4)^3$ y $C_x\le1/(3.4)^2$. Con $k=0.2h^2$, la cota \eqref{eq:err} se convierte en $E_{1,h}\le0.1[28.8/(3.4)^3+1/(3.4)^2]h^2$. La cota es suficiente y conservadora; no se espera igualdad con el error calculado.
@@ -642,7 +644,7 @@ Para verificar \eqref{eq:exacta}, sea $d(t)=4-6t$. Se obtiene $u_t=6(1+x)^2/d^2$
 \subsection{Protocolo de reproducción y diagnósticos}\label{app:protocolo}
 El programa \texttt{experimentos.m} fija los datos de frontera, los tamaños de malla y los tiempos finales, y llama a \texttt{resolver.m} para realizar los avances temporales. Para reproducir los siete ensayos se ejecuta el programa principal en MATLAB. Las salidas incluyen los errores, las diferencias entre mallas, la amplitud de la perturbación, el coste algebraico y los diagnósticos del solucionador. En las comparaciones entre mallas se utiliza el mismo tiempo final y los nodos espaciales comunes. La prueba afín permite comprobar la actualización de los vecinos y la imposición de las fronteras. En BTCS el residuo permite verificar el sistema algebraico aun cuando no se dispone de solución exacta.
 
-Los cinco CSV originales, las cuatro gráficas PDF y PNG y el registro de validación se conservan en el paquete del proyecto. El identificador numérico 1 corresponde a FTCS y el 2 a BTCS. Las figuras \ref{fig:A}, \ref{fig:B}, \ref{fig:est} y \ref{fig:deg} se insertan directamente desde los PDF de MATLAB: \texttt{a\_error.pdf}, \texttt{b\_perfiles.pdf}, \texttt{estabilidad.pdf} y \texttt{degenerada.pdf}, respectivamente. No se reconstruyen curvas a partir de imágenes ni de tablas. El esténcil de la sección 3 es un esquema explicativo de los métodos, no una gráfica de resultados.
+Los cinco CSV, las cuatro gráficas en PDF y PNG y \texttt{diagnosticos.txt} se conservan en \texttt{matlab/resultados\_matlab/}. El identificador numérico 1 corresponde a FTCS y el 2 a BTCS. Las figuras \ref{fig:A}, \ref{fig:B}, \ref{fig:est} y \ref{fig:deg} se insertan directamente desde los PDF de MATLAB: \texttt{a\_error.pdf}, \texttt{b\_perfiles.pdf}, \texttt{estabilidad.pdf} y \texttt{degenerada.pdf}, respectivamente. El esténcil de la sección 3 ilustra cómo se relacionan los nodos de cada método.
 
 \subsection{Coste para todos los pasos ensayados}
 \input{tabla_coste.tex}
@@ -680,10 +682,10 @@ else
             end
             alpha=alpha/2;
         end
-        assert(aceptado,'Newton: residuo no reducido');
+        assert(aceptado,'Newton: no se redujo el residuo');
         u=z;
     end
-    assert(convergio,'Newton: maximo de iteraciones');
+    assert(convergio,'Newton: se agoto el maximo de iteraciones');
 end
 \end{lstlisting}
 \end{document}
